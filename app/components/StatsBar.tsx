@@ -6,18 +6,19 @@ type Stat = {
   label: string;
   countTo?: number;
   decimals?: number;
+  prefix?: string;
   suffix?: string;
 };
 
-function formatStatValue(value: number, decimals = 0, suffix = "") {
-  return `${new Intl.NumberFormat("pt-BR", {
+function formatStatValue(value: number, decimals = 0, suffix = "", prefix = "") {
+  return `${prefix}${new Intl.NumberFormat("pt-BR", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   }).format(value)}${suffix}`;
 }
 
 const zeroOf = (s: Stat) =>
-  typeof s.countTo === "number" ? formatStatValue(0, s.decimals, s.suffix) : s.value.replace(/\d/g, "0");
+  typeof s.countTo === "number" ? formatStatValue(0, s.decimals, s.suffix, s.prefix) : s.value.replace(/\d/g, "0");
 
 // Faixa de números.
 // - O HTML sai do build com o valor real: é o que buscadores e robôs de IA leem.
@@ -28,7 +29,7 @@ const zeroOf = (s: Stat) =>
 function StatItem({ stat, progress }: { stat: Stat; progress: number | null }) {
   let shown = stat.value;
   if (progress !== null) {
-    if (typeof stat.countTo === "number") shown = progress >= 1 ? stat.value : formatStatValue(stat.countTo * progress, stat.decimals, stat.suffix);
+    if (typeof stat.countTo === "number") shown = progress >= 1 ? stat.value : formatStatValue(stat.countTo * progress, stat.decimals, stat.suffix, stat.prefix);
     else shown = progress >= 1 ? stat.value : zeroOf(stat);
   }
   return (

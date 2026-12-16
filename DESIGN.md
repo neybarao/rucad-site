@@ -112,9 +112,9 @@ Stats devem funcionar como prova concreta.
 
 Usar apenas dados validados. Numeros atuais:
 
-- 1.405 postes implantados em campo
-- 93,37 km de rede eletrica executada
-- 4.695 kVA de potencia instalada para operacao
+- +2.000 postes implantados em campo
+- +157 km de rede eletrica executada
+- +8.300 kVA de potencia instalada
 
 Manter animacao de contagem, respeitando `prefers-reduced-motion`.
 

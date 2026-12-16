@@ -29,9 +29,9 @@ export const site = {
     google: "https://www.google.com/search?kgmid=/g/11q3ycr4xt",
   },
   stats: [
-    { value: "1.405", label: "postes implantados em campo", countTo: 1405 },
-    { value: "93,37 km", label: "de rede elétrica executada", countTo: 93.37, decimals: 2, suffix: " km" },
-    { value: "4.695 kVA", label: "de potência instalada para operação", countTo: 4695, suffix: " kVA" },
+    { value: "+2.000", label: "postes implantados em campo", countTo: 2000, prefix: "+" },
+    { value: "+157 km", label: "de rede elétrica executada", countTo: 157, prefix: "+", suffix: " km" },
+    { value: "+8.300 kVA", label: "de potência instalada", countTo: 8300, prefix: "+", suffix: " kVA" },
   ],
 } as const;
 
