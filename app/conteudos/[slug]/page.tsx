@@ -7,10 +7,14 @@ import Breadcrumbs from "@/app/components/Breadcrumbs";
 import Faq from "@/app/components/Faq";
 import CtaSection from "@/app/components/CtaSection";
 import JsonLd from "@/app/components/JsonLd";
-import Reveal from "@/app/components/Reveal";
+import ArticleCard from "@/app/components/ArticleCard";
+import SectionHead from "@/app/components/SectionHead";
+import ServiceModel from "@/app/components/ServiceModel";
+import Toc from "@/app/components/Toc";
 import { articles, getArticle } from "@/content/articles";
 import { site } from "@/content/site-data";
-import { pageMetadata, ORG_ID, WEBSITE_ID, DEFAULT_OG_IMAGE, absoluteUrl } from "@/lib/seo";
+import { pageMetadata, ORG_ID, WEBSITE_ID, ogImage, absoluteUrl } from "@/lib/seo";
+import { anchorId, articleModel, articleTopic, readingMinutes, relatedTo } from "@/lib/topics";
 
 function formatDate(iso: string): string {
   return new Date(`${iso}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
@@ -31,6 +35,7 @@ export async function generateMetadata(
     description: article.metaDescription,
     path: `/conteudos/${article.slug}/`,
     type: "article",
+    image: ogImage(article.slug, article.title),
   });
 }
 
@@ -47,7 +52,7 @@ export default async function ConteudoPage({ params }: { params: Promise<{ slug:
     headline: article.title,
     description: article.metaDescription,
     url,
-    image: absoluteUrl(DEFAULT_OG_IMAGE.url),
+    image: absoluteUrl(ogImage(article.slug, article.title).url),
     author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
     isPartOf: { "@id": WEBSITE_ID },
@@ -58,23 +63,16 @@ export default async function ConteudoPage({ params }: { params: Promise<{ slug:
     ...(article.datePublished ? { datePublished: article.datePublished } : {}),
     ...(article.dateModified || article.datePublished ? { dateModified: article.dateModified ?? article.datePublished } : {}),
   };
-  const faqLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: article.faq.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
+  const toc = article.sections.map((s) => ({ id: anchorId(s.title), title: s.title }));
 
   return (
     <main>
       <Hero
-        kicker={article.hero.kicker}
+        kicker={articleTopic(article).toUpperCase()}
         title={article.title}
         subtitle={article.hero.subtitle}
         compactTop
+        visual={<ServiceModel slug={articleModel(article)} theme="dark" />}
       />
       <Breadcrumbs items={[
         { name: "Início", href: "/" },
@@ -82,53 +80,51 @@ export default async function ConteudoPage({ params }: { params: Promise<{ slug:
         { name: article.title, href: `/conteudos/${article.slug}` },
       ]} />
 
-      <Section>
-        <article className="article">
-          <Reveal as="div">
-            <p className="article__summary reveal">{article.summary}</p>
-          </Reveal>
+      <Section className="section--article">
+        <div className="article">
+          <aside className="article__aside">
+            <Toc items={toc} />
+          </aside>
+          <article className="article__main">
+            <p className="article__meta">
+              {updated && <>Atualizado em <time dateTime={updated}>{formatDate(updated)}</time> · </>}
+              {readingMinutes(article)} min de leitura
+            </p>
+            <p className="article__summary">{article.summary}</p>
 
-          <Reveal as="div" className="article__meta">
-            {updated ? (
-              <div>
-                <span>Atualizado em</span>
-                <strong><time dateTime={updated}>{formatDate(updated)}</time></strong>
-              </div>
-            ) : (
-              <div>
-                <span>Tema</span>
-                <strong>{article.primaryKeyword.charAt(0).toUpperCase() + article.primaryKeyword.slice(1)}</strong>
-              </div>
-            )}
-            <div>
-              <span>Serviços relacionados</span>
-              {article.relatedServices.map((service) => (
-                <Link href={service.href} key={service.href}>{service.label}</Link>
-              ))}
-            </div>
-          </Reveal>
-
-          <Reveal as="div" stagger className="article__body">
-            {article.sections.map((section) => (
-              <section className="article__section reveal" key={section.title}>
+            {article.sections.map((section, i) => (
+              <section className="article__section reveal" id={toc[i].id} key={section.title}>
                 <h2>{section.title}</h2>
                 {section.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               </section>
             ))}
-          </Reveal>
-        </article>
+
+            <div className="article__services reveal">
+              <h2>Como a Rucad ajuda</h2>
+              <ul>
+                {article.relatedServices.map((service) => (
+                  <li key={service.href}>
+                    <Link href={service.href}>{service.label} <span aria-hidden="true">→</span></Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        </div>
       </Section>
 
-      <Section>
-        <Reveal as="div"><h2 className="section__title reveal">Perguntas frequentes</h2></Reveal>
-        <div style={{ height: 24 }} />
-        <Faq items={article.faq} />
+      <Faq items={article.faq} />
+
+      <Section className="section--muted">
+        <SectionHead title="Continue lendo" />
+        <div className="article-grid">
+          {relatedTo(article, articles).map((a) => <ArticleCard key={a.slug} article={a} />)}
+        </div>
       </Section>
 
       <CtaSection title={article.cta.title} body={article.cta.body} message={article.cta.message} />
 
       <JsonLd data={articleLd} />
-      <JsonLd data={faqLd} />
     </main>
   );
 }

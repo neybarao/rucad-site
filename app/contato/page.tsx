@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { pageMetadata, ORG_ID } from "@/lib/seo";
+import { pageMetadata, webPageLd, ogImage, MAPS_URL } from "@/lib/seo";
 import Hero from "@/app/components/Hero";
 import Section from "@/app/components/Section";
 import WhatsAppButton from "@/app/components/WhatsAppButton";
 import ProcessSteps from "@/app/components/ProcessSteps";
+import SectionHead from "@/app/components/SectionHead";
 import JsonLd from "@/app/components/JsonLd";
-import Reveal from "@/app/components/Reveal";
+import Breadcrumbs from "@/app/components/Breadcrumbs";
+import ServiceModel from "@/app/components/ServiceModel";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { site } from "@/content/site-data";
 
@@ -14,9 +16,8 @@ export const metadata: Metadata = pageMetadata({
   description:
     "Fale com a Rucad Engenharia pelo WhatsApp (67) 99650-6767, de segunda a sexta, das 7h30 às 17h30. Levantamento no local e proposta com ART.",
   path: "/contato/",
+  image: ogImage("contato", "Contato da Rucad Engenharia"),
 });
-
-const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Rucad Engenharia, ${site.address}`)}`;
 
 const channels = [
   { label: "WhatsApp", value: site.phoneDisplay, note: "Canal mais rápido para orçamentos", href: whatsappUrl(site.phoneRaw, "Olá, gostaria de um orçamento."), external: true },
@@ -54,11 +55,13 @@ export default function Contato() {
             <a className="btn btn--ghost" href={`mailto:${site.email}?subject=${encodeURIComponent("Solicitação de orçamento")}`}>Enviar e-mail</a>
           </>
         }
+        visual={<ServiceModel slug="sede" theme="dark" />}
       />
+      <Breadcrumbs items={[{ name: "Início", href: "/" }, { name: "Contato", href: "/contato" }]} />
 
       <Section>
         <div className="contact">
-          <Reveal as="div" className="contact__channels">
+          <div>
             <h2 className="section__title reveal">Canais de atendimento</h2>
             <ul className="channels">
               {channels.map((c) => (
@@ -76,9 +79,9 @@ export default function Contato() {
                 </li>
               ))}
             </ul>
-          </Reveal>
+          </div>
 
-          <Reveal as="aside" className="office reveal">
+          <aside className="office reveal">
             <p className="office__kicker">SEDE</p>
             <address className="office__address">
               Rucad Engenharia
@@ -94,38 +97,29 @@ export default function Contato() {
               <div><dt>Área de atendimento</dt><dd>{site.serviceArea.display}</dd></div>
               <div><dt>CNPJ</dt><dd>{site.cnpj}</dd></div>
             </dl>
-            <a className="btn btn--ghost office__map" href={mapsUrl} target="_blank" rel="noopener noreferrer">
+            <a className="btn btn--ghost office__map" href={MAPS_URL} target="_blank" rel="noopener noreferrer">
               Ver no Google Maps
             </a>
-          </Reveal>
+          </aside>
         </div>
       </Section>
 
       <Section className="section--muted">
         <div className="contact contact--split">
           <div>
-            <Reveal as="div"><h2 className="section__title reveal">O que acontece depois do contato</h2></Reveal>
-            <div style={{ height: 28 }} />
+            <SectionHead title="O que acontece depois do contato" />
             <ProcessSteps steps={nextSteps} />
           </div>
-          <Reveal as="div" className="briefing reveal">
-            <h3 className="briefing__title">Para agilizar o orçamento, envie:</h3>
+          <div className="briefing reveal">
+            <h2 className="briefing__title">Para agilizar o orçamento, envie:</h2>
             <ul className="briefing__list">
               {briefing.map((b) => <li key={b}>{b}</li>)}
             </ul>
-          </Reveal>
+          </div>
         </div>
       </Section>
 
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "ContactPage",
-          url: `${site.domain}/contato/`,
-          name: "Contato e orçamento · Rucad Engenharia",
-          about: { "@id": ORG_ID },
-        }}
-      />
+      <JsonLd data={webPageLd("ContactPage", "/contato/", "Contato e orçamento · Rucad Engenharia")} />
     </main>
   );
 }

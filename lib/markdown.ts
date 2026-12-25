@@ -1,6 +1,7 @@
 import { site } from "@/content/site-data";
 import { services, type Service, type Faq } from "@/content/services";
 import { articles, type Article } from "@/content/articles";
+import { about } from "@/content/about";
 import { homeFaq, clientNames } from "@/content/home-faq";
 
 // Cópias em Markdown das páginas, para assistentes de IA (AEO). Seguem a
@@ -133,6 +134,33 @@ export function homeMarkdown(): string {
     "",
     ...faqBlock(homeFaq),
     ...contactBlock(),
+  ].join("\n");
+}
+
+export function aboutMarkdown(): string {
+  return [
+    ...header(`Sobre a ${site.name}`, "/sobre/", about.intro),
+    about.scope,
+    "",
+    "## Números",
+    "",
+    ...site.stats.map((st) => `- ${st.value} ${st.label}`),
+    "",
+    "## Como trabalhamos",
+    "",
+    ...about.steps.map((s, n) => `${n + 1}. **${s.title}**: ${s.body}`),
+    "",
+    "## Compromissos em cada contrato",
+    "",
+    ...about.commitments.map((c) => `- **${c.title}**: ${c.body}`),
+    "",
+    "## Clientes",
+    "",
+    clientNames.join(", ") + ".",
+    "",
+    ...contactBlock(),
+    `CNPJ: ${site.cnpj}`,
+    "",
   ].join("\n");
 }
 

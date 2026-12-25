@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { services, getService } from "@/content/services";
 import ServicePage from "@/app/components/ServicePage";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, ogImage } from "@/lib/seo";
 import { getServiceImagePath } from "@/lib/service-media";
 
 export function generateStaticParams() {
@@ -20,7 +20,7 @@ export async function generateMetadata(
     title: s.seoTitle,
     description: s.metaDescription,
     path: `/servicos/${s.slug}/`,
-    image: image ? { url: image, width: 1536, height: 1024, alt: s.imageAlt } : undefined,
+    image: image ? { url: image, width: 1536, height: 1024, alt: s.imageAlt } : ogImage(s.slug, s.title),
   });
 }
 

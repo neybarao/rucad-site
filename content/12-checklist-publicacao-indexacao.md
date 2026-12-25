@@ -31,7 +31,7 @@ Documento de trabalho. A auditoria só faz sentido depois que o site estiver no 
 - [ ] Importar a propriedade do Search Console e enviar o sitemap. O índice do Bing alimenta parte das buscas com IA (ex.: Copilot e outros assistentes que usam Bing).
 
 ### Dados estruturados e compartilhamento
-- [ ] Rich Results Test em uma página de serviço e no artigo.
+- [ ] Rich Results Test em uma página de serviço e no artigo (breadcrumbs e Article). O Google deixou de mostrar FAQ como resultado rico em 07/05/2026; o `FAQPage` fica no código só como dado estruturado.
 - [ ] Schema Markup Validator (validator.schema.org) na home.
 - [ ] Testar o preview de link no WhatsApp e no LinkedIn (imagem OG).
 
@@ -44,6 +44,7 @@ Documento de trabalho. A auditoria só faz sentido depois que o site estiver no 
 - [ ] No painel do perfil: trocar a categoria principal de "Empreiteira" para uma de engenharia elétrica, apontar o campo Site para o domínio novo e conferir o horário de segunda a sexta, 7h30 às 17h30.
 
 ### Busca com IA
+- Nota: segundo o guia do Google para busca com IA (2026), `llms.txt` e cópias em Markdown não influenciam a busca do Google. Ficam para outros assistentes. O que conta é conteúdo próprio, página rápida e perfil da empresa completo.
 - [ ] Conferir se `/llms.txt` e `/robots.txt` respondem no domínio final.
 - [ ] Testar perguntas reais em ChatGPT (com busca), Perplexity, Gemini e Google (AI Overviews): "empresa de projeto elétrico em Campo Grande", "quem faz laudo SPDA em MS", "construção de rede elétrica rural MS". Registrar se a Rucad aparece e qual página é citada.
 - [ ] Repetir o teste mensalmente nos primeiros meses.

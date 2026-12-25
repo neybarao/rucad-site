@@ -1,37 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, webPageLd, ogImage } from "@/lib/seo";
 import Hero from "@/app/components/Hero";
 import Section from "@/app/components/Section";
 import StatsBar from "@/app/components/StatsBar";
 import ProcessSteps from "@/app/components/ProcessSteps";
 import CtaSection from "@/app/components/CtaSection";
 import Marquee from "@/app/components/Marquee";
-import Reveal from "@/app/components/Reveal";
+import Pillars from "@/app/components/Pillars";
+import SectionHead from "@/app/components/SectionHead";
+import Breadcrumbs from "@/app/components/Breadcrumbs";
+import JsonLd from "@/app/components/JsonLd";
 import ParticleSymbol from "@/app/components/ParticleSymbol";
 import { site } from "@/content/site-data";
 import { services } from "@/content/services";
+import { about } from "@/content/about";
 
 export const metadata: Metadata = pageMetadata({
   title: "Sobre a Rucad, engenharia elétrica em MS",
   description:
     "Empresa de engenharia elétrica de Campo Grande (MS): projeto, execução, ensaios e laudos em baixa e média tensão, com ART e equipe própria.",
   path: "/sobre/",
+  image: ogImage("sobre", "Sobre a Rucad Engenharia"),
 });
-
-const steps = [
-  { title: "Levantamento", body: "Visita técnica ao local para entender a demanda, as cargas e as condições de execução." },
-  { title: "Proposta", body: "Escopo, prazo e responsável técnico definidos por escrito antes do início." },
-  { title: "Execução", body: "Equipe e equipamentos próprios, com acompanhamento do engenheiro responsável." },
-  { title: "Entrega", body: "ART, laudos, relatórios de ensaio e regularização junto à distribuidora, conforme o escopo." },
-];
-
-const commitments = [
-  { title: "Responsabilidade técnica", body: "Todo serviço técnico tem engenheiro responsável identificado e ART registrada no CREA." },
-  { title: "Prazo definido", body: "O cronograma é parte da proposta e acompanha a obra do levantamento à entrega." },
-  { title: "Estrutura própria", body: "Equipe e equipamentos próprios reduzem a dependência de terceiros durante a execução." },
-  { title: "Documentação completa", body: "A entrega inclui os documentos que distribuidora, fiscalização e seguradora pedem." },
-];
 
 export default function Sobre() {
   return (
@@ -43,66 +34,54 @@ export default function Sobre() {
         visual={<ParticleSymbol />}
       />
 
+      <Breadcrumbs items={[{ name: "Início", href: "/" }, { name: "Sobre", href: "/sobre" }]} />
+
       <Section>
         <div className="profile">
-          <Reveal as="div" className="profile__text">
+          <div>
             <h2 className="section__title reveal">Perfil da empresa</h2>
-            <p className="section__lead reveal">
-              A Rucad Engenharia é uma empresa de engenharia elétrica sediada em {site.addressLocality} ({site.addressRegion}).
-            </p>
-            <p className="section__lead reveal">
-              A empresa atua em todo o ciclo da instalação elétrica: projeto e SPDA, construção e manutenção de redes e subestações, usinas fotovoltaicas, eficiência energética, ensaios, comissionamento e laudos técnicos. Uma única contratada responde pela demanda, do levantamento à documentação final.
-            </p>
-          </Reveal>
-          <Reveal as="dl" className="factsheet reveal">
+            <p className="section__lead reveal">{about.intro}</p>
+            <p className="section__lead reveal">{about.scope}</p>
+          </div>
+          <dl className="factsheet reveal">
             <div><dt>Sede</dt><dd>{site.address}</dd></div>
             <div><dt>Área de atendimento</dt><dd>{site.serviceArea.display}</dd></div>
             <div><dt>Horário</dt><dd>{site.hours.display}</dd></div>
             <div><dt>CNPJ</dt><dd>{site.cnpj}</dd></div>
             <div><dt>Responsabilidade técnica</dt><dd>ART em todos os serviços técnicos</dd></div>
-          </Reveal>
+          </dl>
         </div>
       </Section>
 
       <StatsBar stats={site.stats} />
 
       <Section>
-        <Reveal as="div"><h2 className="section__title reveal">Áreas de atuação</h2></Reveal>
-        <div style={{ height: 28 }} />
-        <Reveal as="ul" stagger className="caps">
+        <SectionHead title="Áreas de atuação" />
+        <ul className="caps">
           {services.map((s) => (
             <li className="reveal" key={s.slug}>
               <Link href={`/servicos/${s.slug}`} className="caps__row">
-                <span className="caps__title">{s.title}</span>
+                <h3 className="caps__title">{s.title}</h3>
                 <span className="caps__summary">{s.cardSummary}</span>
                 <span className="caps__arrow" aria-hidden="true">→</span>
               </Link>
             </li>
           ))}
-        </Reveal>
+        </ul>
       </Section>
 
-      <Section>
-        <Reveal as="div"><h2 className="section__title reveal">Como trabalhamos</h2></Reveal>
-        <div style={{ height: 32 }} />
-        <ProcessSteps steps={steps} />
+      <Section className="section--muted">
+        <SectionHead title="Como trabalhamos" />
+        <ProcessSteps steps={about.steps} />
       </Section>
 
       <Section dark>
-        <Reveal as="div"><h2 className="section__title reveal">Compromissos em cada contrato</h2></Reveal>
-        <div style={{ height: 32 }} />
-        <Reveal as="div" stagger className="pillars pillars--4">
-          {commitments.map((c) => (
-            <div className="pillar reveal" key={c.title}>
-              <h3 className="pillar__title">{c.title}</h3>
-              <p className="pillar__body">{c.body}</p>
-            </div>
-          ))}
-        </Reveal>
+        <SectionHead title="Compromissos em cada contrato" />
+        <Pillars items={about.commitments} />
       </Section>
 
       <Section className="section--clients">
-        <Reveal as="div"><h2 className="section__title reveal">Empresas que já contrataram a Rucad</h2></Reveal>
+        <h2 className="section__title reveal">Empresas que já contrataram a Rucad</h2>
       </Section>
       <Marquee />
 
@@ -110,6 +89,8 @@ export default function Sobre() {
         title="Fale com a engenharia da Rucad."
         body="Levantamento no local e proposta com escopo, prazo e responsável técnico definidos."
       />
+
+      <JsonLd data={webPageLd("AboutPage", "/sobre/", "Sobre a Rucad Engenharia")} />
     </main>
   );
 }

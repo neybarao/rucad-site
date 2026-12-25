@@ -5,13 +5,13 @@ type Props = {
   actions?: React.ReactNode;
   dark?: boolean;
   compactTop?: boolean;
+  /** caminho sem extensão: usa <nome>.avif/.webp/.jpg e <nome>-mobile.avif/.webp */
   bgImage?: string;
-  bgImageMobile?: string;
   /** ilustração no lado direito (ex.: modelo 3D do serviço) */
   visual?: React.ReactNode;
 };
 
-export default function Hero({ kicker, title, subtitle, actions, dark = true, compactTop = false, bgImage, bgImageMobile, visual }: Props) {
+export default function Hero({ kicker, title, subtitle, actions, dark = true, compactTop = false, bgImage, visual }: Props) {
   const classes = ["hero"];
   if (dark) classes.push("hero--dark");
   if (compactTop) classes.push("hero--compact");
@@ -20,16 +20,13 @@ export default function Hero({ kicker, title, subtitle, actions, dark = true, co
   return (
     <section className={classes.join(" ")}>
       {bgImage && (
-        <img
-          className="hero__bg"
-          src={bgImage}
-          alt=""
-          aria-hidden="true"
-          fetchPriority="high"
-          decoding="async"
-          srcSet={bgImageMobile ? `${bgImageMobile} 900w, ${bgImage} 1920w` : undefined}
-          sizes="100vw"
-        />
+        <picture>
+          <source media="(max-width: 860px)" type="image/avif" srcSet={`${bgImage}-mobile.avif`} />
+          <source media="(max-width: 860px)" type="image/webp" srcSet={`${bgImage}-mobile.webp`} />
+          <source type="image/avif" srcSet={`${bgImage}.avif`} />
+          <source type="image/webp" srcSet={`${bgImage}.webp`} />
+          <img className="hero__bg" src={`${bgImage}.jpg`} alt="" width={1920} height={1085} fetchPriority="high" decoding="async" />
+        </picture>
       )}
       {bgImage && <div className="hero__overlay" aria-hidden />}
       <div className="wrap hero__inner">

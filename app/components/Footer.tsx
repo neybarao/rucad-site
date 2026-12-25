@@ -11,14 +11,15 @@ export default function Footer() {
           <Link href="/" className="header__logo" aria-label="Rucad Engenharia"><Logo height={38} /></Link>
           <p className="footer__slogan">{site.slogan}</p>
         </div>
-        <nav>
+        <nav aria-label="Serviços">
           <p className="footer__heading">Serviços</p>
           {services.map((s) => (
             <Link key={s.slug} href={`/servicos/${s.slug}`}>{s.title}</Link>
           ))}
         </nav>
-        <nav>
+        <nav aria-label="Empresa">
           <p className="footer__heading">Empresa</p>
+          <Link href="/conteudos">Conteúdos</Link>
           <Link href="/sobre">Sobre</Link>
           <Link href="/contato">Contato</Link>
           <a href={site.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
@@ -33,7 +34,7 @@ export default function Footer() {
           <p>CNPJ: {site.cnpj}</p>
         </div>
       </div>
-      <div className="wrap footer__bottom">© 2026 {site.name}</div>
+      <div className="wrap footer__bottom">© {new Date().getFullYear()} {site.name}</div>
     </footer>
   );
 }

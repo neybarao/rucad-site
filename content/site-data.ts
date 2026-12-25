@@ -1,6 +1,8 @@
 export const site = {
   name: "Rucad Engenharia",
   slogan: "Sua demanda, nossa solução.",
+  /** Última revisão do conteúdo das páginas (sitemap). Atualizar ao mudar textos. */
+  contentUpdated: "2026-12-25",
   domain: "https://rucadengenharia.com.br",
   phoneDisplay: "(67) 99650-6767",
   phoneRaw: "5567996506767",

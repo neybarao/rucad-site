@@ -73,9 +73,9 @@ export default function StatsBar({ stats }: { stats: readonly Stat[] }) {
       ([e]) => {
         if (!e.isIntersecting) return;
         io.disconnect();
-        // com a tela de abertura ativa, começa quando ela some (~1,3 s do carregamento)
+        // com a tela de abertura ativa, começa quando ela some (~0,6 s do carregamento)
         const loaderOn = document.documentElement.classList.contains("loader-on");
-        const wait = loaderOn ? Math.max(0, 1300 - performance.now()) : 0;
+        const wait = loaderOn ? Math.max(0, 600 - performance.now()) : 0;
         timer = window.setTimeout(run, wait + 150);
       },
       { threshold: 0.4 },

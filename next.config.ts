@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   output: "export",
   images: { unoptimized: true },
   trailingSlash: true,
+  // transições entre páginas (app/components/PageTransition.tsx)
+  experimental: { viewTransition: true },
   basePath,
   assetPrefix: basePath ? `${basePath}/` : "",
   env: {

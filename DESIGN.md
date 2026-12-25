@@ -93,18 +93,25 @@ Bento grid minimalista e uniforme (`ServicesGrid` + `ServiceCard`).
 
 - Hierarquia so pela area: primeira linha 7/5 colunas, segunda linha 4/4/4. Tablet 2 colunas com o primeiro card em largura total; mobile 1 coluna.
 - Todos os cards com o mesmo tratamento: fundo branco-azulado (#EDF2F8), modelo 3D no topo, numero em azul, titulo, resumo e seta circular no canto superior direito.
-- Modelos 3D procedurais em wireframe (`ServiceModel` + `lib/three/service-models.ts`): superficie clara, malha azul-escura (#0D1F38) desenhada no shader e contorno nas arestas. Um objeto por servico: galpao com SPDA, painel de media tensao com instrumento de ensaio, poste com cruzeta e transformador, medidor de energia inteligente, mesas fotovoltaicas.
+- Modelos 3D procedurais em wireframe (`ServiceModel` + `lib/three/`): superficie clara, malha azul-escura (#0D1F38) desenhada no shader e contorno nas arestas. Um objeto por servico: galpao com SPDA, painel de media tensao com instrumento de ensaio, poste com cruzeta e transformador, medidor de energia inteligente, mesas fotovoltaicas.
 - Interacao: giro lento continuo + inclinacao seguindo o cursor dentro do card. Sem arrastar, para nao competir com o clique do link. Com reduced motion, o giro para.
-- Performance: three.js so e baixado quando a grid se aproxima da tela; o loop para fora da tela e com a aba oculta. Sem WebGL, o card fica so com o fundo liso.
+- Performance: three.js so e baixado depois do load e quando o modelo se aproxima da tela (`lib/three/lazy.ts`), e nao e baixado com economia de dados ligada. Um unico renderer WebGL atende todos os modelos da pagina (`lib/three/stage.ts`); o loop dorme fora da tela e com a aba oculta, e a resolucao cai sozinha em maquinas lentas. Sem WebGL, fica so o fundo.
 - Hover (no touch: card na faixa central da tela): para de girar, vai para vista isometrica quase ortografica, abre a vista explodida e pinta o elemento-chave de amarelo (para-raios, instrumento de ensaio, isoladores e condutores, visor do medidor, modulos).
 - Paginas de servico: o mesmo modelo no lado direito do hero, tema escuro (superficie azul, linha azul-clara #A9CCF7) sobre degrade radial do azul do hero para um azul mais claro.
 - Amarelo so como sinal: seta no hover e elemento-chave.
+
+### 3D por pagina
+
+- Home: `EnergyPath`, o caminho da energia (usina, rede, subestacao, industria). A energia avanca com a rolagem e acende a legenda de cada etapa. No celular a camera acompanha a energia.
+- /servicos: a mesma cena no hero, em loop.
+- Servicos: modelo do servico no hero. Conteudos: prontuario com unifilar. Artigos: modelo por tema (`lib/topics.ts`). Contato: sede com marcador. Sobre: simbolo em particulas com volume.
+- Todo modelo entra desmontado e se monta. Amarelo so onde ha energia ou destaque.
 
 ### Conteudos Relacionados
 
 Artigos tecnicos devem aparecer relacionados nas paginas de servico.
 
-Nao e necessario colocar artigos no menu principal nesta fase. Links contextuais em servicos tendem a ser mais uteis para usuario e SEO, desde que sejam claros e indexaveis.
+Conteudos esta no menu, no rodape e na home desde 25/12/2026 (10 guias publicados). As paginas de servico mostram ate 3 guias, os que tem aquele servico como principal primeiro.
 
 ### Stats
 
@@ -142,9 +149,11 @@ Movimento deve reforcar energia e precisao, nao atrapalhar performance.
 
 Implementacao atual (sem GSAP):
 
-- Tela de abertura (`LoadingScreen`): so na primeira pagina da visita (sessionStorage), some sozinha por CSS em ~1,8 s, desligada com reduced motion.
+- Tela de abertura (`LoadingScreen`): so na primeira pagina da visita (sessionStorage), some sozinha por CSS em ~0,75 s, sem JavaScript, desligada com reduced motion.
 - Hero: entrada em sequencia so com CSS (`.hero__in`), opacidade minima de 0,35 para nao esconder o H1.
 - Secoes (`.reveal` + `AnimationProvider`): IntersectionObserver; o que ja esta na tela ao carregar nunca fica oculto; irmaos entram em sequencia (`--rv-i`).
+- Troca de pagina (`PageTransition`): View Transitions do navegador; sem suporte, a troca e imediata.
+- Ligadas a rolagem, so com CSS (`animation-timeline`): trilho das etapas, foto do hero, simbolo do CTA e barra de leitura dos artigos.
 
 Permitido:
 

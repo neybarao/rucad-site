@@ -25,7 +25,8 @@ type Ctx = {
   surface: THREE.Color;
   line: THREE.Color;
   fade: THREE.Color;
-  hi: { value: number }; // 0 = normal, 1 = hover (destaque + vista explodida)
+  hi: { value: number }; // 0 = normal, 1 = elemento-chave em amarelo
+  dim: { value: number }; // 0 = normal, 1 = resto do modelo esmaecido
   mats: Map<string, THREE.MeshStandardMaterial>;
   edge: THREE.LineBasicMaterial;
   edgeKey: THREE.LineBasicMaterial;
@@ -48,7 +49,7 @@ function gridMaterial(opts: GridMode, key: boolean, alpha = 0.42): THREE.MeshSta
     polygonOffsetUnits: 1,
   });
   if (key) mat.defines = { KEY: 1 };
-  const hi = ctx.hi;
+  const { hi, dim } = ctx;
   const { line, fade } = ctx;
 
   mat.onBeforeCompile = (shader) => {
@@ -57,6 +58,7 @@ function gridMaterial(opts: GridMode, key: boolean, alpha = 0.42): THREE.MeshSta
     shader.uniforms.uLineAlpha = { value: alpha };
     shader.uniforms.uKeyColor = { value: KEY_COLOR };
     shader.uniforms.uHi = hi;
+    shader.uniforms.uDim = dim;
     shader.uniforms.uGrid = { value: opts.mode === "uv" ? new THREE.Vector2(...opts.grid) : new THREE.Vector2(opts.density, opts.density) };
 
     shader.vertexShader = shader.vertexShader
@@ -73,7 +75,7 @@ function gridMaterial(opts: GridMode, key: boolean, alpha = 0.42): THREE.MeshSta
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
-        "#include <common>\nuniform vec3 uLineColor;\nuniform float uLineAlpha;\nuniform vec3 uKeyColor;\nuniform vec3 uFade;\nuniform float uHi;\nuniform vec2 uGrid;\nvarying vec3 vObjPos;\nvarying vec3 vObjNormal;\nvarying vec2 vGridUv;",
+        "#include <common>\nuniform vec3 uLineColor;\nuniform float uLineAlpha;\nuniform vec3 uKeyColor;\nuniform vec3 uFade;\nuniform float uHi;\nuniform float uDim;\nuniform vec2 uGrid;\nvarying vec3 vObjPos;\nvarying vec3 vObjNormal;\nvarying vec2 vGridUv;",
       )
       .replace(
         "#include <color_fragment>",
@@ -93,13 +95,15 @@ function gridMaterial(opts: GridMode, key: boolean, alpha = 0.42): THREE.MeshSta
            vec3 keyLine = mix(uLineColor, vec3(0.0042, 0.0137, 0.0395), uHi);
            outgoingLight = mix(outgoingLight, keyLine, gl * uLineAlpha);
          #else
-           outgoingLight = mix(outgoingLight, uLineColor, gl * uLineAlpha * (1.0 - 0.55 * uHi));
-           outgoingLight = mix(outgoingLight, uFade, uHi * 0.45);
+           outgoingLight = mix(outgoingLight, uLineColor, gl * uLineAlpha * (1.0 - 0.55 * uDim));
+           outgoingLight = mix(outgoingLight, uFade, uDim * 0.45);
          #endif
          #include <opaque_fragment>`,
       );
   };
-  mat.customProgramCacheKey = () => cacheKey;
+  // a grade e as cores são uniforms: só o modo muda o código do shader, então todos
+  // os modelos compartilham os mesmos programas
+  mat.customProgramCacheKey = () => `rucad-${opts.mode}`;
   ctx.mats.set(cacheKey, mat);
   return mat;
 }
@@ -128,7 +132,7 @@ function group(parent: THREE.Object3D, opts: { pos?: [number, number, number]; r
 }
 
 function part(parent: THREE.Object3D, geo: THREE.BufferGeometry, grid: GridMode, opts: PartOpts = {}): THREE.Mesh {
-  const mesh = new THREE.Mesh(geo, gridMaterial(grid, !!opts.key));
+  const mesh = new THREE.Mesh(geo, gridMaterial(grid, !!opts.key, grid === PLAIN ? 0 : undefined));
   if (opts.pos) mesh.position.set(...opts.pos);
   if (opts.rot) mesh.rotation.set(...opts.rot);
   if (opts.edges !== false) {
@@ -140,6 +144,8 @@ function part(parent: THREE.Object3D, geo: THREE.BufferGeometry, grid: GridMode,
 }
 
 const T = (density = 10): GridMode => ({ mode: "tri", density });
+/** superfície lisa, sem malha */
+const PLAIN: GridMode = { mode: "tri", density: 0 };
 const U = (u: number, v: number): GridMode => ({ mode: "uv", grid: [u, v] });
 
 function rod(parent: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3, r: number, opts: Pick<PartOpts, "key" | "explode"> = {}) {
@@ -224,6 +230,10 @@ function ensaios(): THREE.Group {
 
 /** Poste de distribuição. Chave: isoladores e condutores. */
 function redes(): THREE.Group {
+  return pole({ wires: true, transformer: true });
+}
+
+function pole({ wires, transformer }: { wires: boolean; transformer: boolean }): THREE.Group {
   const g = new THREE.Group();
   part(g, new THREE.CylinderGeometry(0.06, 0.095, 2.3, 24, 1), U(24, 34), { pos: [0, 1.15, 0] });
 
@@ -242,12 +252,13 @@ function redes(): THREE.Group {
   const insulatorGeo = new THREE.LatheGeometry(insulatorProfile, 24);
   const xs = [-0.7, 0, 0.7];
   for (const x of xs) part(line, insulatorGeo, U(24, 16), { pos: [x, 2.045, 0], edges: 50, key: true });
-  for (const x of xs) {
+  if (wires) for (const x of xs) {
     const top = new THREE.Vector3(x, 2.235, 0);
     tube(line, [top.clone().setZ(-1.1).setY(2.1), top.clone().setZ(-0.55).setY(2.18), top], 0.01, { key: true });
     tube(line, [top, top.clone().setZ(0.55).setY(2.18), top.clone().setZ(1.1).setY(2.1)], 0.01, { key: true });
   }
 
+  if (!transformer) return g;
   const tr = group(g, { pos: [0, 1.2, 0.26], explode: [0, 0, 0.4] });
   part(tr, new THREE.CylinderGeometry(0.2, 0.2, 0.5, 32, 1), U(32, 10), {});
   part(tr, new THREE.CylinderGeometry(0.21, 0.21, 0.04, 32, 1), U(32, 1), { pos: [0, 0.27, 0], explode: [0, 0.12, 0] });
@@ -342,37 +353,166 @@ function ufv(): THREE.Group {
   return g;
 }
 
+/** Subestação: transformador de força e pórtico. Chave: buchas e condutores. */
+function subestacao(): THREE.Group {
+  const g = new THREE.Group();
+  part(g, new THREE.BoxGeometry(2.9, 0.05, 2.1), T(5), { pos: [0, -0.025, 0], explode: [0, -0.2, 0] });
+
+  // tanque, base e tampa
+  part(g, new THREE.BoxGeometry(1.25, 0.1, 0.8), T(10), { pos: [0, 0.05, 0.35] });
+  part(g, new THREE.BoxGeometry(1.1, 0.72, 0.6), T(10), { pos: [0, 0.46, 0.35] });
+  const lid = group(g, { explode: [0, 0.22, 0] });
+  part(lid, new THREE.BoxGeometry(1.18, 0.05, 0.68), T(10), { pos: [0, 0.845, 0.35] });
+
+  // radiadores dos dois lados
+  for (const side of [-1, 1]) {
+    const rad = group(g, { explode: [side * 0.32, 0, 0] });
+    for (let i = 0; i < 5; i++) {
+      part(rad, new THREE.BoxGeometry(0.2, 0.56, 0.035), T(12), { pos: [side * 0.68, 0.46, 0.13 + i * 0.11] });
+    }
+  }
+
+  // tanque de expansão
+  const cons = group(lid, { explode: [0, 0.12, 0] });
+  part(cons, new THREE.CylinderGeometry(0.11, 0.11, 0.62, 24, 1), U(24, 10), { pos: [0, 1.12, 0.58], rot: [0, 0, Math.PI / 2] });
+  for (const x of [-0.2, 0.2]) rod(cons, new THREE.Vector3(x, 0.86, 0.58), new THREE.Vector3(x, 1.03, 0.58), 0.018);
+
+  // buchas de alta tensão
+  const bushing: THREE.Vector2[] = [new THREE.Vector2(0, 0)];
+  for (let i = 0; i < 6; i++) {
+    const y = i * 0.055;
+    bushing.push(new THREE.Vector2(0.03, y), new THREE.Vector2(0.065, y + 0.018), new THREE.Vector2(0.065, y + 0.026), new THREE.Vector2(0.03, y + 0.045));
+  }
+  bushing.push(new THREE.Vector2(0.022, 0.34), new THREE.Vector2(0.022, 0.42), new THREE.Vector2(0, 0.42));
+  const bushingGeo = new THREE.LatheGeometry(bushing, 20);
+  const live = group(lid, { explode: [0, 0.16, 0] });
+  const xs = [-0.34, 0, 0.34];
+  for (const x of xs) part(live, bushingGeo, U(20, 24), { pos: [x, 0.87, 0.2], edges: 50, key: true });
+
+  // pórtico com cadeias de isoladores
+  const gantry = group(g, { explode: [0, 0, -0.25] });
+  for (const x of [-0.95, 0.95]) {
+    part(gantry, new THREE.CylinderGeometry(0.045, 0.07, 2.0, 16, 1), U(16, 26), { pos: [x, 1.0, -0.62] });
+  }
+  part(gantry, new THREE.BoxGeometry(2.1, 0.1, 0.1), T(12), { pos: [0, 1.98, -0.62] });
+  for (const x of xs) {
+    part(gantry, new THREE.CylinderGeometry(0.045, 0.045, 0.26, 16, 1), U(16, 8), { pos: [x, 1.8, -0.62], key: true, edges: false });
+    tube(live, [new THREE.Vector3(x, 1.67, -0.62), new THREE.Vector3(x, 1.4, -0.25), new THREE.Vector3(x, 1.29, 0.2)], 0.012, { key: true });
+  }
+  return g;
+}
+
+/** Documentação técnica: capa, folhas e diagrama unifilar. Chave: diagrama e carimbo. */
+function prontuario(): THREE.Group {
+  const root = new THREE.Group();
+  const g = group(root, { rot: [0.32, 0, 0] });
+  const W = 1.5, D = 2.0;
+  part(g, new THREE.BoxGeometry(W + 0.14, 0.05, D + 0.12), T(6), { pos: [0, 0, 0], explode: [0, -0.18, 0] });
+  for (let i = 0; i < 5; i++) {
+    part(g, new THREE.BoxGeometry(W, 0.022, D), PLAIN, {
+      pos: [((i * 37) % 5) * 0.008 - 0.016, 0.055 + i * 0.045, ((i * 23) % 5) * 0.008 - 0.016],
+      explode: [0, 0.02 + i * 0.13, 0],
+    });
+  }
+  // lombada e argolas
+  part(g, new THREE.BoxGeometry(0.09, 0.3, D + 0.12), T(6), { pos: [-W / 2 - 0.09, 0.12, 0], explode: [-0.22, 0, 0] });
+
+  // unifilar: entrada, disjuntor, barramento e três saídas
+  const top = group(g, { pos: [0.02, 0.27, 0], explode: [0, 0.72, 0] });
+  const bar = (w: number, d: number, x: number, z: number) =>
+    part(top, new THREE.BoxGeometry(w, 0.022, d), PLAIN, { pos: [x, 0, z], key: true });
+  bar(0.03, 0.3, 0, -0.72);
+  part(top, new THREE.TorusGeometry(0.1, 0.016, 8, 28), U(28, 4), { pos: [0, 0, -0.47], rot: [Math.PI / 2, 0, 0], edges: false, key: true });
+  part(top, new THREE.TorusGeometry(0.1, 0.016, 8, 28), U(28, 4), { pos: [0, 0, -0.33], rot: [Math.PI / 2, 0, 0], edges: false, key: true });
+  bar(0.03, 0.18, 0, -0.14);
+  bar(1.0, 0.045, 0, -0.04);
+  for (const x of [-0.42, 0, 0.42]) {
+    bar(0.03, 0.2, x, 0.08);
+    bar(0.11, 0.11, x, 0.23);
+    bar(0.03, 0.2, x, 0.38);
+  }
+  // linhas de texto e carimbo
+  for (let i = 0; i < 3; i++) part(top, new THREE.BoxGeometry(0.62 - i * 0.12, 0.012, 0.028), PLAIN, { pos: [-0.36 - i * 0.06 + 0.05, 0, 0.6 + i * 0.09] });
+  part(top, new THREE.CylinderGeometry(0.15, 0.15, 0.03, 32), U(32, 1), { pos: [0.45, 0.01, 0.7], key: true, explode: [0, 0.2, 0] });
+  part(top, new THREE.TorusGeometry(0.1, 0.01, 8, 28), U(28, 4), { pos: [0.45, 0.03, 0.7], rot: [Math.PI / 2, 0, 0], edges: false, explode: [0, 0.24, 0] });
+  return root;
+}
+
+/** Sede: quadra com prédios e marcador de localização. Chave: marcador. */
+function sede(): THREE.Group {
+  const g = new THREE.Group();
+  part(g, new THREE.BoxGeometry(3.2, 0.06, 3.2), T(3), { pos: [0, -0.03, 0], explode: [0, -0.15, 0] });
+  // [x, z, largura, profundidade, altura]
+  const blocks: [number, number, number, number, number][] = [
+    [-1.1, -1.1, 0.7, 0.7, 0.55], [-0.2, -1.15, 0.6, 0.55, 0.9], [1.05, -1.05, 0.8, 0.75, 0.4],
+    [-1.15, 0.05, 0.6, 0.9, 0.35], [1.15, 0.1, 0.6, 0.8, 0.7], [-1.05, 1.15, 0.8, 0.55, 0.5],
+    [1.1, 1.15, 0.7, 0.55, 0.3], [0.1, 1.2, 0.7, 0.45, 0.22],
+  ];
+  for (const [x, z, w, d, h] of blocks) {
+    part(g, new THREE.BoxGeometry(w, h, d), T(9), { pos: [x, h / 2, z], explode: [x * 0.16, 0, z * 0.16] });
+  }
+  // galpão da sede no centro
+  part(g, new THREE.BoxGeometry(0.95, 0.38, 0.8), T(10), { pos: [0, 0.19, 0] });
+  part(g, new THREE.BoxGeometry(1.03, 0.05, 0.88), T(10), { pos: [0, 0.405, 0], explode: [0, 0.12, 0] });
+
+  const pin = group(g, { pos: [0, 0.55, 0], explode: [0, 0.3, 0] });
+  const profile = [new THREE.Vector2(0, 0)];
+  for (let i = 0; i <= 14; i++) {
+    const a = -0.62 + (i / 14) * (Math.PI / 2 + 0.62);
+    profile.push(new THREE.Vector2(Math.max(0, Math.cos(a) * 0.36), 0.82 + Math.sin(a) * 0.36));
+  }
+  part(pin, new THREE.LatheGeometry(profile, 32), U(24, 14), { edges: false, key: true });
+  part(pin, new THREE.SphereGeometry(0.15, 20, 14), U(16, 10), { pos: [0, 0.98, 0.26], edges: false });
+  part(g, new THREE.TorusGeometry(0.34, 0.014, 8, 40), U(40, 4), { pos: [0, 0.46, 0], rot: [Math.PI / 2, 0, 0], edges: false, key: true });
+  return g;
+}
+
 const builders: Record<string, () => THREE.Group> = {
   "projetos-eletricos-spda": spda,
   "ensaios-comissionamento-laudos": ensaios,
   "construcao-manutencao-redes": redes,
   "eficiencia-energetica": eficiencia,
   "ufv-fotovoltaica": ufv,
+  subestacao,
+  prontuario,
+  sede,
 };
+
+function createCtx(theme: ModelTheme): Ctx {
+  const th = THEMES[theme];
+  const line = new THREE.Color(th.line);
+  return {
+    surface: new THREE.Color(th.surface),
+    line,
+    fade: new THREE.Color(th.fade),
+    hi: { value: 0 },
+    dim: { value: 0 },
+    mats: new Map(),
+    edge: new THREE.LineBasicMaterial({ color: line, transparent: true, opacity: th.edgeOpacity }),
+    edgeKey: new THREE.LineBasicMaterial({ color: line.clone(), transparent: true, opacity: 0.95 }),
+    explode: [],
+  };
+}
+
+function disposeModel(root: THREE.Object3D, c: Ctx) {
+  root.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+  c.mats.forEach((m) => m.dispose());
+  c.edge.dispose();
+  c.edgeKey.dispose();
+}
 
 export type ServiceModelHandle = {
   pivot: THREE.Group;
-  /** 0 = normal, 1 = hover: destaca o elemento-chave e abre a vista explodida */
-  setState: (t: number) => void;
+  /** highlight: elemento-chave em amarelo (0..1); explode: vista explodida (0..1) */
+  setState: (highlight: number, explode: number) => void;
   dispose: () => void;
 };
 
 export function buildServiceModel(slug: string, theme: ModelTheme = "light"): ServiceModelHandle | null {
   const build = builders[slug];
   if (!build) return null;
-  const th = THEMES[theme];
-  const lineColor = new THREE.Color(th.line);
-  ctx = {
-    surface: new THREE.Color(th.surface),
-    line: lineColor,
-    fade: new THREE.Color(th.fade),
-    hi: { value: 0 },
-    mats: new Map(),
-    edge: new THREE.LineBasicMaterial({ color: lineColor, transparent: true, opacity: th.edgeOpacity }),
-    edgeKey: new THREE.LineBasicMaterial({ color: lineColor.clone(), transparent: true, opacity: 0.95 }),
-    explode: [],
-  };
-  const c = ctx;
+  const { edgeOpacity } = THEMES[theme];
+  const c = (ctx = createCtx(theme));
   const model = build();
   for (const e of c.explode) e.base.copy(e.obj.position);
 
@@ -384,18 +524,124 @@ export function buildServiceModel(slug: string, theme: ModelTheme = "light"): Se
 
   return {
     pivot,
-    setState(t: number) {
-      c.hi.value = t;
-      c.edge.opacity = th.edgeOpacity - 0.55 * t;
-      // no hover, o contorno da peça-chave fica azul-escuro para ler sobre o amarelo
-      c.edgeKey.color.copy(lineColor).lerp(KEY_EDGE, t);
-      for (const e of c.explode) e.obj.position.copy(e.base).addScaledVector(e.offset, t);
+    setState(hi: number, explode: number) {
+      c.hi.value = c.dim.value = hi;
+      c.edge.opacity = edgeOpacity - 0.55 * hi;
+      // no destaque, o contorno da peça-chave fica azul-escuro para ler sobre o amarelo
+      c.edgeKey.color.copy(c.line).lerp(KEY_EDGE, hi);
+      for (const e of c.explode) e.obj.position.copy(e.base).addScaledVector(e.offset, explode);
     },
+    dispose: () => disposeModel(pivot, c),
+  };
+}
+
+// ------------------------------------------------------- cena do caminho da energia
+
+export type Station = { x: number; setGlow: (t: number) => void };
+export type EnergyDiorama = {
+  root: THREE.Group;
+  /** usina, rede, subestação e consumo, na ordem do percurso */
+  stations: Station[];
+  /** até onde a energia chegou no percurso (0..1) e o tempo, para os pulsos */
+  setFlow: (reach: number, time: number) => void;
+  minX: number;
+  maxX: number;
+  dispose: () => void;
+};
+
+/** Usina solar → rede → subestação → indústria, ligadas por um condutor energizado. */
+export function buildEnergyDiorama(): EnergyDiorama {
+  const root = new THREE.Group();
+  const used: Ctx[] = [];
+  const add = (build: () => THREE.Group, x: number, scale = 1, rotY = 0, z = 0): Station => {
+    const c = (ctx = createCtx("dark"));
+    used.push(c);
+    const m = build();
+    m.position.set(x, 0, z);
+    m.scale.setScalar(scale);
+    m.rotation.y = rotY;
+    root.add(m);
+    return {
+      x,
+      setGlow(t) {
+        c.hi.value = t;
+        c.edgeKey.color.copy(c.line).lerp(KEY_EDGE, t);
+      },
+    };
+  };
+
+  const quarter = Math.PI / 2;
+  const plain = () => pole({ wires: false, transformer: false });
+  const withTransformer = () => pole({ wires: false, transformer: true });
+  const usina = add(ufv, -6.1, 1);
+  const p1 = add(plain, -3.7, 1, quarter);
+  const p2 = add(withTransformer, -1.5, 1, quarter);
+  const sub = add(subestacao, 1.4, 1, quarter);
+  const p3 = add(plain, 3.7, 1, quarter);
+  const industria = add(spda, 6.3, 1);
+
+  // condutores: três fases entre os postes, com a flecha natural do cabo
+  const uniforms = {
+    uReach: { value: 0 },
+    uTime: { value: 0 },
+    uBase: { value: new THREE.Color("#6f9fdc") },
+    uLive: { value: KEY_COLOR },
+  };
+  const wireMat = new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: "varying float vT; attribute float aT; void main(){ vT = aT; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `uniform float uReach; uniform float uTime; uniform vec3 uBase; uniform vec3 uLive; varying float vT;
+      void main(){
+        float live = smoothstep(0.0, 0.015, uReach - vT);
+        float pulse = pow(0.5 + 0.5 * sin((vT * 9.0 - uTime * 0.55) * 6.2831), 10.0);
+        vec3 on = mix(uLive * 0.8, vec3(1.0, 1.0, 0.86), pulse);
+        gl_FragColor = vec4(mix(uBase, on, live), 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+
+  const X0 = usina.x, X1 = industria.x;
+  const wire = (from: THREE.Vector3, to: THREE.Vector3, sag: number, r = 0.022) => {
+    const mid = from.clone().lerp(to, 0.5);
+    mid.y -= sag * 2;
+    const curve = new THREE.QuadraticBezierCurve3(from, mid, to);
+    const geo = new THREE.TubeGeometry(curve, 28, r, 6, false);
+    const pos = geo.attributes.position;
+    const t = new Float32Array(pos.count);
+    for (let i = 0; i < pos.count; i++) t[i] = (pos.getX(i) - X0) / (X1 - X0);
+    geo.setAttribute("aT", new THREE.BufferAttribute(t, 1));
+    root.add(new THREE.Mesh(geo, wireMat));
+  };
+
+  const phases = [-0.7, 0, 0.7]; // posição em Z depois de girar o poste
+  const top = 2.24;
+  for (const z of phases) {
+    wire(new THREE.Vector3(usina.x + 1.0, 0.98, z * 0.7), new THREE.Vector3(p1.x, top, z), 0.12);
+    wire(new THREE.Vector3(p1.x, top, z), new THREE.Vector3(p2.x, top, z), 0.13);
+    // chega ao pórtico da subestação e sai das buchas
+    wire(new THREE.Vector3(p2.x, top, z), new THREE.Vector3(sub.x - 0.62, 1.93, z * 0.49), 0.12);
+    wire(new THREE.Vector3(sub.x + 0.2, 1.29, z * 0.49), new THREE.Vector3(p3.x, top, z), 0.1);
+    wire(new THREE.Vector3(p3.x, top, z), new THREE.Vector3(industria.x - 1.2, 0.95, z * 0.35), 0.1);
+  }
+
+  const poles: Station[] = [p1, p2, p3];
+  return {
+    root,
+    stations: [usina, p1, sub, industria],
+    setFlow(reach, time) {
+      uniforms.uReach.value = reach;
+      uniforms.uTime.value = time;
+      const at = X0 + (X1 - X0) * reach;
+      for (const p of poles) p.setGlow(THREE.MathUtils.smoothstep(at, p.x - 0.25, p.x + 0.25));
+      sub.setGlow(THREE.MathUtils.smoothstep(at, sub.x - 0.8, sub.x));
+      usina.setGlow(THREE.MathUtils.smoothstep(reach, 0.0, 0.05));
+      industria.setGlow(THREE.MathUtils.smoothstep(reach, 0.86, 0.97));
+    },
+    minX: usina.x - 1.3,
+    maxX: industria.x + 1.6,
     dispose() {
-      pivot.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
-      c.mats.forEach((m) => m.dispose());
-      c.edge.dispose();
-      c.edgeKey.dispose();
+      for (const c of used) disposeModel(root, c);
+      wireMat.dispose();
     },
   };
 }

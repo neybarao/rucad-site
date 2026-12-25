@@ -17,11 +17,15 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
   };
   return (
     <div className="crumbs-bar">
-      <nav className="crumbs wrap" aria-label="breadcrumb">
+      <nav className="crumbs wrap" aria-label="Você está em">
         {items.map((c, i) => (
           <span key={c.href}>
             {i > 0 && <span className="crumbs__sep">/</span>}
-            <Link href={c.href}>{c.name}</Link>
+            {i === items.length - 1 ? (
+              <span aria-current="page">{c.name}</span>
+            ) : (
+              <Link href={c.href}>{c.name}</Link>
+            )}
           </span>
         ))}
       </nav>

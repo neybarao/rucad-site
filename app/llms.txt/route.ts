@@ -41,7 +41,7 @@ export function GET() {
   lines.push(
     "## Empresa e contato",
     "",
-    `- [Sobre a Rucad](${url("/sobre/")}): história, estrutura e forma de trabalho.`,
+    `- [Sobre a Rucad](${url("/sobre/")}) ([Markdown](${md("/sobre/")})): história, estrutura e forma de trabalho.`,
     `- [Contato](${url("/contato/")}) ([Markdown](${md("/contato/")})): WhatsApp ${site.phoneDisplay}, e-mail ${site.email}.`,
     `- Endereço: ${site.address}.`,
     `- Área de atendimento: ${site.serviceArea.display}.`,

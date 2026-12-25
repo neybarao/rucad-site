@@ -1,20 +1,22 @@
+import Link from "next/link";
+import type { Metadata } from "next";
 import Hero from "./components/Hero";
 import StatsBar from "./components/StatsBar";
+import EnergyPath from "./components/EnergyPath";
 import Section from "./components/Section";
+import SectionHead from "./components/SectionHead";
 import ServicesGrid from "./components/ServicesGrid";
 import Pillars from "./components/Pillars";
 import ProcessSteps from "./components/ProcessSteps";
+import ArticleCard from "./components/ArticleCard";
 import CtaSection from "./components/CtaSection";
 import Marquee from "./components/Marquee";
 import Faq from "./components/Faq";
-import JsonLd from "./components/JsonLd";
-import { homeFaq } from "@/content/home-faq";
-import Reveal from "./components/Reveal";
 import WhatsAppButton from "./components/WhatsAppButton";
-import Link from "next/link";
+import { homeFaq } from "@/content/home-faq";
+import { articles } from "@/content/articles";
 import { site } from "@/content/site-data";
 import { pageMetadata } from "@/lib/seo";
-import type { Metadata } from "next";
 
 export const metadata: Metadata = pageMetadata({
   title: "Rucad Engenharia · Engenharia elétrica em Campo Grande, MS",
@@ -31,68 +33,55 @@ const homeSteps = [
   { title: "Documentação e entrega", body: "ART, laudos e a resolução da burocracia com a concessionária. Obra pronta para operar." },
 ];
 
+// guias em destaque: um por público (indústria, produtor rural, obras)
+const featured = ["laudo-nr-10", "projeto-eletrico-rural", "checklist-instalacao-subestacao"];
+
 export default function Home() {
   return (
     <main>
       <Hero
         title={"Sua demanda,\nnossa solução."}
         subtitle={"Projeto, execução e laudo com responsável técnico\ndefinido desde o primeiro dia."}
-        bgImage={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/hero-bg.jpg`}
-        bgImageMobile={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/hero-bg-mobile.jpg`}
+        bgImage={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/hero-bg`}
         actions={<>
           <WhatsAppButton />
           <Link className="btn btn--ghost" href="/servicos">Ver serviços</Link>
         </>}
       />
       <StatsBar stats={site.stats} />
-
-      <Section>
-        <Reveal as="div" stagger>
-          <h2 className="section__title reveal">Um parceiro para toda a demanda elétrica.</h2>
-          <p className="section__lead reveal">Da rede da fazenda à subestação da indústria, do loteamento ao laudo que libera a fiscalização. Você resolve tudo com uma empresa só, sem gerenciar vários fornecedores e sem correr atrás da concessionária. A gente cuida do projeto, da execução e da documentação.</p>
-        </Reveal>
-      </Section>
-
+      <EnergyPath />
       <Marquee />
 
       <Section>
-        <Reveal as="div" stagger><h2 className="section__title reveal">Serviços</h2></Reveal>
-        <div style={{ height: 32 }} />
+        <SectionHead title="Serviços" />
         <ServicesGrid />
-        <div style={{ marginTop: 32 }}>
-          <Link className="btn btn--ghost" href="/servicos">Ver todos os serviços</Link>
-        </div>
       </Section>
 
       <Section dark>
-        <Reveal as="div" stagger><h2 className="section__title reveal">Por que a Rucad</h2></Reveal>
-        <div style={{ height: 32 }} />
+        <SectionHead title="Por que a Rucad" />
         <Pillars />
       </Section>
 
       <Section>
-        <Reveal as="div" stagger><h2 className="section__title reveal">Como funciona</h2></Reveal>
-        <div style={{ height: 32 }} />
+        <SectionHead title="Como funciona" />
         <ProcessSteps steps={homeSteps} />
       </Section>
 
-      <Section>
-        <Reveal as="div"><h2 className="section__title reveal">Perguntas frequentes</h2></Reveal>
-        <div style={{ height: 24 }} />
-        <Faq items={homeFaq} />
+      <Section className="section--muted">
+        <div className="shead shead--row">
+          <h2 className="section__title reveal">Guias para decidir com segurança</h2>
+          <Link className="btn btn--ghost reveal" href="/conteudos">Ver todos os guias</Link>
+        </div>
+        <div className="article-grid">
+          {articles.filter((a) => featured.includes(a.slug)).map((a) => <ArticleCard key={a.slug} article={a} />)}
+        </div>
       </Section>
+
+      <Faq items={homeFaq} />
 
       <CtaSection
         title="Tem uma demanda elétrica? A gente resolve."
         body="Fale com um engenheiro da Rucad. Levantamento no local e proposta com prazo e responsável técnico definidos."
-      />
-
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: homeFaq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-        }}
       />
     </main>
   );

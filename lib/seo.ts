@@ -14,6 +14,13 @@ export const DEFAULT_OG_IMAGE = {
   alt: "Rucad Engenharia: sua demanda, nossa solução.",
 };
 
+/** Imagem de compartilhamento própria da página, gerada no build por app/og/[file]. */
+export function ogImage(name: string, alt: string) {
+  return { url: `/og/${name}.png`, width: 1200, height: 630, alt };
+}
+
+export const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Rucad Engenharia, ${site.address}`)}`;
+
 export const LOGO_URL = `${site.domain}/logo-rucad-512.png`;
 
 export function absoluteUrl(path: string): string {
@@ -32,6 +39,30 @@ type PageMetaInput = {
   /** Usa o título exatamente como está, sem template (home). */
   absoluteTitle?: boolean;
 };
+
+/** Bloco WebPage (ou subtipo) ligado ao site e à empresa. */
+export function webPageLd(type: "AboutPage" | "CollectionPage" | "ContactPage", path: string, name: string, extra: Record<string, unknown> = {}) {
+  const url = absoluteUrl(path);
+  return {
+    "@context": "https://schema.org",
+    "@type": type,
+    "@id": `${url}#webpage`,
+    url,
+    name,
+    inLanguage: "pt-BR",
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": ORG_ID },
+    ...extra,
+  };
+}
+
+/** Lista ordenada de páginas, para os índices de serviços e de conteúdos. */
+export function itemListLd(items: { name: string; path: string }[]) {
+  return {
+    "@type": "ItemList",
+    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, url: absoluteUrl(it.path) })),
+  };
+}
 
 // No Next, o openGraph de uma página substitui o do layout por inteiro.
 // Por isso toda página monta o bloco completo por aqui, com imagem e canonical.

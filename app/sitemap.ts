@@ -16,11 +16,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const img = slug ? getServiceImagePath(slug) : undefined;
     return img ? { images: [`${base}${img}`] } : {};
   };
+  // lastmod só vale para os buscadores se for verdadeiro: artigos usam a própria
+  // data e as demais páginas usam site.contentUpdated (não a data do build).
+  const articleDates = new Map(articles.map((a) => [`/conteudos/${a.slug}`, a.dateModified ?? a.datePublished]));
   return [...staticRoutes, ...serviceRoutes, ...articleRoutes].map((path) => ({
     url: `${base}${path}/`,
-    lastModified: new Date(),
-    changeFrequency: "monthly",
-    priority: path === "" ? 1 : 0.7,
+    lastModified: articleDates.get(path) ?? site.contentUpdated,
     ...imageFor(path),
   }));
 }

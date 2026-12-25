@@ -1,29 +1,32 @@
-import type { Metadata } from "next";
-import { Anek_Latin, DM_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import JsonLd from "./components/JsonLd";
 import AnimationProvider from "./components/AnimationProvider";
+import PageTransition from "./components/PageTransition";
 import LoadingScreen from "./components/LoadingScreen";
 import { site } from "@/content/site-data";
 import { services } from "@/content/services";
-import { ORG_ID, WEBSITE_ID, DEFAULT_OG_IMAGE, LOGO_URL, absoluteUrl } from "@/lib/seo";
+import { ORG_ID, WEBSITE_ID, DEFAULT_OG_IMAGE, LOGO_URL, MAPS_URL, absoluteUrl } from "@/lib/seo";
 
 // ID de medição do Google Analytics 4 (fluxo web de rucadengenharia.com.br)
 const GA_ID = "G-06LN2VLVMW";
 
-const anek = Anek_Latin({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+// Fontes servidas pelo próprio site (pacotes @fontsource), sem depender do Google
+// Fonts no build. "swap" com fallback ajustado: a fonte da marca sempre aparece.
+const anek = localFont({
+  src: "../node_modules/@fontsource-variable/anek-latin/files/anek-latin-latin-wght-normal.woff2",
+  weight: "100 800",
   variable: "--font-anek",
-  display: "optional",
+  display: "swap",
 });
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+const dmSans = localFont({
+  src: "../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2",
+  weight: "100 1000",
   variable: "--font-dm-sans",
-  display: "optional",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -49,8 +52,11 @@ export const metadata: Metadata = {
     ],
     apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
   },
+  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   formatDetection: { telephone: false },
 };
+
+export const viewport: Viewport = { themeColor: "#062141" };
 
 // Entidade principal do site. ProfessionalService é um subtipo de LocalBusiness,
 // o que ajuda tanto no Google (painel/local) quanto em respostas de IA que
@@ -125,6 +131,7 @@ const orgLd = {
           },
         })),
       },
+      hasMap: MAPS_URL,
       sameAs: [site.social.instagram, site.social.linkedin, site.social.google],
     },
     {
@@ -162,8 +169,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LoadingScreen />
         <AnimationProvider />
         <JsonLd data={orgLd} />
+        <a className="skip" href="#conteudo">Ir para o conteúdo</a>
         <Header />
-        {children}
+        <PageTransition>{children}</PageTransition>
         <Footer />
       </body>
     </html>

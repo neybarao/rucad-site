@@ -4,21 +4,21 @@ import ProcessSteps from "./ProcessSteps";
 import Faq from "./Faq";
 import CtaSection from "./CtaSection";
 import Breadcrumbs from "./Breadcrumbs";
-import Reveal from "./Reveal";
+import Pillars from "./Pillars";
+import SectionHead from "./SectionHead";
+import ArticleCard from "./ArticleCard";
 import WhatsAppButton from "./WhatsAppButton";
 import JsonLd from "./JsonLd";
 import { site } from "@/content/site-data";
 import { articles } from "@/content/articles";
 import type { Service } from "@/content/services";
-import Link from "next/link";
+import { articlesForService } from "@/lib/topics";
 import { ORG_ID, absoluteUrl } from "@/lib/seo";
 import { getServiceImagePath } from "@/lib/service-media";
 import ServiceModel from "./ServiceModel";
 
 export default function ServicePage({ service }: { service: Service }) {
-  const relatedArticles = articles.filter((article) =>
-    article.relatedServices.some((related) => related.href === `/servicos/${service.slug}`)
-  );
+  const related = articlesForService(service.slug, articles).slice(0, 3);
   const url = `${site.domain}/servicos/${service.slug}/`;
   const imagePath = getServiceImagePath(service.slug);
   const serviceLd = {
@@ -41,15 +41,6 @@ export default function ServicePage({ service }: { service: Service }) {
       })),
     },
   };
-  const faqLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: service.faq.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
 
   return (
     <main>
@@ -68,66 +59,45 @@ export default function ServicePage({ service }: { service: Service }) {
       ]} />
 
       <Section>
-        <Reveal as="div">
-          <p className="section__lead reveal">{service.intro}</p>
-        </Reveal>
+        <p className="service__intro reveal">{service.intro}</p>
         <div className="service__cols">
-          <Reveal as="ul" stagger className="service__includes">
-            {service.includes.map((it, i) => <li className="reveal" key={i}>{it}</li>)}
-          </Reveal>
-          <Reveal as="div" className="service__apps">
-            <h3>Aplicações</h3>
+          <div>
+            <h2 className="service__sub reveal">O que está incluído</h2>
+            <ul className="service__includes">
+              {service.includes.map((it) => <li className="reveal" key={it}>{it}</li>)}
+            </ul>
+          </div>
+          <div className="service__apps reveal">
+            <h2 className="service__sub">Aplicações</h2>
             <p>{service.applications}</p>
-          </Reveal>
+          </div>
         </div>
       </Section>
 
       <Section dark>
-        <Reveal as="div"><h2 className="section__title reveal">Como funciona</h2></Reveal>
-        <div style={{ height: 32 }} />
+        <SectionHead title="Como funciona" />
         <ProcessSteps steps={service.steps} />
       </Section>
 
       <Section>
-        <Reveal as="div"><h2 className="section__title reveal">Por que a Rucad</h2></Reveal>
-        <div style={{ height: 32 }} />
-        <Reveal as="div" stagger className="pillars">
-          {service.differentials.map((d) => (
-            <div className="pillar reveal" key={d.title}>
-              <h3 className="pillar__title">{d.title}</h3>
-              <p className="pillar__body">{d.body}</p>
-            </div>
-          ))}
-        </Reveal>
+        <SectionHead title="Por que a Rucad" />
+        <Pillars items={service.differentials} />
       </Section>
 
-      {relatedArticles.length > 0 && (
-        <Section>
-          <Reveal as="div"><h2 className="section__title reveal">Conteúdos relacionados</h2></Reveal>
-          <div style={{ height: 32 }} />
-          <Reveal as="div" stagger className="article-grid article-grid--related">
-            {relatedArticles.map((article) => (
-              <Link className="article-card reveal" href={`/conteudos/${article.slug}`} key={article.slug}>
-                <span className="article-card__kicker">{article.hero.kicker}</span>
-                <h3>{article.title}</h3>
-                <p>{article.metaDescription}</p>
-                <span className="article-card__cta">Ler guia</span>
-              </Link>
-            ))}
-          </Reveal>
+      {related.length > 0 && (
+        <Section className="section--muted">
+          <SectionHead title="Guias sobre o tema" />
+          <div className="article-grid">
+            {related.map((a) => <ArticleCard key={a.slug} article={a} />)}
+          </div>
         </Section>
       )}
 
-      <Section>
-        <Reveal as="div"><h2 className="section__title reveal">Perguntas frequentes</h2></Reveal>
-        <div style={{ height: 24 }} />
-        <Faq items={service.faq} />
-      </Section>
+      <Faq items={service.faq} />
 
       <CtaSection title={service.cta.title} body={service.cta.body} message={`Olá, tenho interesse em ${service.title}.`} />
 
       <JsonLd data={serviceLd} />
-      <JsonLd data={faqLd} />
     </main>
   );
 }

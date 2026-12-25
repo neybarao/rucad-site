@@ -7,6 +7,7 @@ import Logo from "./Logo";
 
 const nav = [
   { href: "/servicos", label: "Serviços" },
+  { href: "/conteudos", label: "Conteúdos" },
   { href: "/sobre", label: "Sobre" },
   { href: "/contato", label: "Contato" },
 ];
@@ -52,17 +53,29 @@ export default function Header() {
     };
   }, [pathname]);
 
+  // menu aberto no celular: trava a rolagem e fecha com Esc
+  useEffect(() => {
+    document.documentElement.classList.toggle("no-scroll", open);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.documentElement.classList.remove("no-scroll");
+    };
+  }, [open]);
+
   return (
     <header ref={headerRef} className={`header ${scrolled ? "header--scrolled" : ""} ${onLight ? "header--solid" : ""} ${open ? "header--open" : ""}`}>
       <div className="wrap header__inner">
         <Link href="/" className="header__logo" aria-label="Rucad Engenharia"><Logo height={38} /></Link>
-        <nav className={`header__nav ${open ? "is-open" : ""}`}>
+        <nav id="menu" aria-label="Principal" className={`header__nav ${open ? "is-open" : ""}`}>
           {nav.map((n) => (
-            <Link key={n.href} href={n.href} onClick={() => setOpen(false)}>{n.label}</Link>
+            <Link key={n.href} href={n.href} aria-current={pathname.startsWith(n.href) ? "page" : undefined} onClick={() => setOpen(false)}>{n.label}</Link>
           ))}
           <WhatsAppButton>Falar no WhatsApp</WhatsAppButton>
         </nav>
-        <button className="header__burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <button className="header__burger" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-controls="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           <span /><span /><span />
         </button>
       </div>
