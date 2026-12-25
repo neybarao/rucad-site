@@ -9,8 +9,8 @@ import { SRGBColorSpace, WebGLRenderer, type PerspectiveCamera, type Scene } fro
 export type StageView = {
   scene: Scene;
   camera: PerspectiveCamera;
-  /** chamado quando o tamanho do host muda (px CSS) */
-  resize: (width: number, height: number) => void;
+  /** chamado quando o tamanho do host (px CSS) ou a densidade de pixels muda */
+  resize: (width: number, height: number, ratio: number) => void;
   /** avança a animação; devolve false quando não há mais nada mudando */
   frame: (dt: number, time: number) => boolean;
 };
@@ -33,6 +33,7 @@ let renderer: WebGLRenderer | null = null;
 let raf = 0;
 let last = 0;
 let quality = 1; // cai em máquinas lentas
+const MIN_QUALITY = 0.7;
 let slow = 0;
 let bufW = 0;
 let bufH = 0;
@@ -52,7 +53,7 @@ function getRenderer(): WebGLRenderer | null {
   return renderer;
 }
 
-const pixelRatio = () => Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.75 : 2) * quality;
+const pixelRatio = () => Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 2.5 : 2) * quality;
 
 function draw(e: Entry) {
   const r = renderer;
@@ -86,12 +87,15 @@ function loop(now: number) {
   scroll.delta = y - scroll.y;
   scroll.y = y;
 
-  // máquina lenta: reduz a resolução em vez de derrubar os quadros
+  // Máquina lenta de verdade (abaixo de ~22 quadros/s): reduz um pouco a resolução.
+  // 30 quadros/s não conta: é o teto que o iPhone impõe no modo de pouca energia
+  // e em páginas embutidas, e baixar a resolução ali só borra o modelo.
   if (raw < 0.5) {
-    slow = raw > 0.027 ? slow + 1 : Math.max(0, slow - 2);
-    if (slow > 45 && quality > 0.5) {
-      quality = Math.max(0.5, quality - 0.25);
+    slow = raw > 0.045 ? slow + 1 : Math.max(0, slow - 2);
+    if (slow > 45 && quality > MIN_QUALITY) {
+      quality = Math.max(MIN_QUALITY, quality - 0.15);
       slow = 0;
+      for (const e of entries) if (e.w && e.h) e.view.resize(e.w, e.h, pixelRatio());
     }
   }
 
@@ -132,7 +136,7 @@ export function attach(host: HTMLElement, view: StageView): StageHandle | null {
   const measure = () => {
     e.w = host.clientWidth;
     e.h = host.clientHeight;
-    if (e.w && e.h) view.resize(e.w, e.h);
+    if (e.w && e.h) view.resize(e.w, e.h, pixelRatio());
   };
   measure();
 

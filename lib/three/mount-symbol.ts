@@ -155,14 +155,13 @@ export function mountSymbol(host: HTMLElement): (() => void) | undefined {
   const stage = attach(host, {
     scene,
     camera,
-    resize(w, h) {
+    resize(w, h, ratio) {
       camera.aspect = w / h;
       const tan = Math.tan((camera.fov * Math.PI) / 360);
       half = Math.max(VIEW_H * 0.56, (VIEW_W * 0.58) / camera.aspect);
       camera.position.z = half / tan;
       camera.updateProjectionMatrix();
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      uniforms.uPx.value = ((h * ratio) / 2 / tan) * 1.15;
+      uniforms.uPx.value = ((h * ratio) / 2 / tan) * (w < 500 ? 1.6 : 1.15); // símbolo pequeno: grão maior, para o contorno continuar luminoso
     },
     frame(dt, time) {
       if (reduceMotion) return false;
