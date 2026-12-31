@@ -24,6 +24,23 @@ jobs:
       # Domínio próprio na raiz: sem BASE_PATH.
       - run: npm run build
       - run: touch out/.nojekyll
+      # Prévia para aprovação: publica o branch v2-eletroposto em /v2, sem mexer
+      # no site principal. Se a prévia falhar, o site principal sai do mesmo jeito.
+      # Para tirar do ar, apague os dois passos abaixo.
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: v2-eletroposto
+          path: previa
+      - name: Prévia em /v2
+        continue-on-error: true
+        run: |
+          mv previa "$RUNNER_TEMP/previa"
+          cd "$RUNNER_TEMP/previa"
+          npm ci
+          BASE_PATH=/v2 npm run build
+          rm -f out/CNAME
+          mv out "$GITHUB_WORKSPACE/out/v2"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
