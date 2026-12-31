@@ -1221,6 +1221,16 @@ html.no-scroll body {
 .scard--1,
 .scard--2 { min-height: 30rem; }
 
+/* sexto card: faixa inteira, texto à esquerda e modelo à direita */
+.scard--6 {
+  grid-column: 1 / -1;
+  flex-direction: row-reverse;
+}
+.scard--6 .scard__copy {
+  flex: 0 0 40%;
+  justify-content: flex-end;
+}
+
 .scard__stage {
   position: relative;
   display: block;
@@ -1331,10 +1341,13 @@ html.no-scroll body {
   }
   .scard,
   .scard--1,
-  .scard--2 {
+  .scard--2,
+  .scard--6 {
     grid-column: auto;
     min-height: 26rem;
   }
+  .scard--6 { flex-direction: column; }
+  .scard--6 .scard__copy { flex: 0 0 auto; }
   .scard__stage { min-height: 15rem; }
   .scard__copy { padding: 0 22px 22px; }
 }
@@ -1473,7 +1486,7 @@ html.no-scroll body {
 .energy__stations {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 24px clamp(16px, 2.5vw, 32px);
 }
 
@@ -1501,10 +1514,11 @@ html.no-scroll body {
 }
 
 /* a legenda acende junto com a etapa da cena */
-.energy:is([data-station="0"], [data-station="1"], [data-station="2"], [data-station="3"]) li:nth-child(1) .energy__station,
-.energy:is([data-station="1"], [data-station="2"], [data-station="3"]) li:nth-child(2) .energy__station,
-.energy:is([data-station="2"], [data-station="3"]) li:nth-child(3) .energy__station,
-.energy[data-station="3"] li:nth-child(4) .energy__station,
+.energy:is([data-station="0"], [data-station="1"], [data-station="2"], [data-station="3"], [data-station="4"]) li:nth-child(1) .energy__station,
+.energy:is([data-station="1"], [data-station="2"], [data-station="3"], [data-station="4"]) li:nth-child(2) .energy__station,
+.energy:is([data-station="2"], [data-station="3"], [data-station="4"]) li:nth-child(3) .energy__station,
+.energy:is([data-station="3"], [data-station="4"]) li:nth-child(4) .energy__station,
+.energy:is([data-station="4"]) li:nth-child(5) .energy__station,
 .energy__station:hover { border-color: var(--brand-secondary); }
 
 .energy__station:hover strong { color: var(--brand-secondary); }
@@ -1513,6 +1527,7 @@ html.no-scroll body {
   .energy__head { grid-template-columns: 1fr; }
   .energy__scene { height: 340px; margin: 12px 0; }
   .energy__stations { grid-template-columns: 1fr 1fr; }
+  .energy__stations li:last-child { grid-column: 1 / -1; }
 }
 
 /* ================================ Marquee ================================= */

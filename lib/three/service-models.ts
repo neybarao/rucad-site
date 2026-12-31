@@ -353,6 +353,66 @@ function ufv(): THREE.Group {
   return g;
 }
 
+/** Eletroposto: caminhão elétrico em recarga sob a cobertura. Chave: carregadores e cabos. */
+function eletroposto(): THREE.Group {
+  const g = new THREE.Group();
+  part(g, new THREE.BoxGeometry(3.3, 0.05, 2.3), T(5), { pos: [0, -0.025, 0], explode: [0, -0.2, 0] });
+
+  // caminhão de frente para +x
+  const truck = group(g, { pos: [0, 0, -0.22] });
+  const W = 0.66;
+  part(truck, new THREE.BoxGeometry(2.3, 0.08, 0.42), T(10), { pos: [-0.02, 0.27, 0] });
+  part(truck, new THREE.BoxGeometry(1.62, 0.86, W), T(10), { pos: [-0.4, 0.75, 0], explode: [-0.16, 0.16, 0] });
+  const cab = group(truck, { pos: [0.5, 0.2, 0], explode: [0.16, 0, 0] });
+  const side = new THREE.Shape([
+    new THREE.Vector2(0, 0), new THREE.Vector2(0.62, 0), new THREE.Vector2(0.64, 0.36),
+    new THREE.Vector2(0.52, 0.8), new THREE.Vector2(0.42, 0.86), new THREE.Vector2(0, 0.86),
+  ]);
+  const cabGeo = new THREE.ExtrudeGeometry(side, { depth: W - 0.04, bevelEnabled: false });
+  cabGeo.translate(0, 0, -(W - 0.04) / 2);
+  part(cab, cabGeo, T(10));
+  // para-brisa inclinado, janelas e faróis
+  part(cab, new THREE.BoxGeometry(0.014, 0.36, W - 0.14), PLAIN, { pos: [0.587, 0.58, 0], rot: [0, 0, 0.266] });
+  for (const s of [-1, 1]) {
+    part(cab, new THREE.BoxGeometry(0.3, 0.28, 0.014), PLAIN, { pos: [0.3, 0.6, s * (W / 2 - 0.015)] });
+    part(cab, new THREE.BoxGeometry(0.02, 0.06, 0.13), PLAIN, { pos: [0.637, 0.16, s * 0.2] });
+  }
+  // baterias entre os eixos
+  for (const s of [-1, 1]) {
+    part(truck, new THREE.BoxGeometry(0.72, 0.2, 0.13), T(14), { pos: [-0.02, 0.21, s * 0.26], explode: [0, 0, s * 0.16] });
+  }
+  for (const x of [0.78, -0.62, -0.95]) for (const s of [-1, 1]) {
+    part(truck, new THREE.CylinderGeometry(0.15, 0.15, 0.11, 28), U(28, 1), { pos: [x, 0.15, s * 0.27], rot: [Math.PI / 2, 0, 0] });
+    part(truck, new THREE.CylinderGeometry(0.07, 0.07, 0.12, 16), PLAIN, { pos: [x, 0.15, s * 0.272], rot: [Math.PI / 2, 0, 0] });
+  }
+
+  // cobertura em balanço, com as colunas atrás do caminhão
+  const roof = group(g, { explode: [0, 0.42, 0] });
+  part(roof, new THREE.BoxGeometry(3.0, 0.09, 1.75), T(6), { pos: [0, 1.72, -0.2] });
+  for (const x of [-1.05, 1.05]) {
+    part(g, new THREE.BoxGeometry(0.1, 1.68, 0.1), T(10), { pos: [x, 0.84, -0.92] });
+  }
+
+  // ilha com dois carregadores (chave) e cabos
+  part(g, new THREE.BoxGeometry(1.9, 0.07, 0.4), T(8), { pos: [-0.3, 0.035, 0.78], explode: [0, 0, 0.2] });
+  const island = group(g, { explode: [0, 0.06, 0.34] });
+  for (const x of [-0.85, 0.12]) {
+    part(island, roundedBox(0.34, 0.92, 0.24, 0.04), T(12), { pos: [x, 0.54, 0.78], edges: 35, key: true });
+    part(island, new THREE.BoxGeometry(0.2, 0.15, 0.012), PLAIN, { pos: [x, 0.8, 0.906], explode: [0, 0, 0.12] });
+    part(island, new THREE.BoxGeometry(0.1, 0.14, 0.05), PLAIN, { pos: [x + 0.2, 0.62, 0.78], key: true });
+  }
+  // do carregador à tomada, atrás da cabine
+  tube(island, [
+    new THREE.Vector3(0.34, 0.66, 0.78), new THREE.Vector3(0.42, 0.4, 0.74),
+    new THREE.Vector3(0.48, 0.18, 0.5), new THREE.Vector3(0.47, 0.32, 0.22), new THREE.Vector3(0.44, 0.44, 0.11),
+  ], 0.022, { key: true });
+  tube(island, [
+    new THREE.Vector3(-0.65, 0.66, 0.78), new THREE.Vector3(-0.52, 0.4, 0.84),
+    new THREE.Vector3(-0.54, 0.24, 0.84), new THREE.Vector3(-0.63, 0.5, 0.84), new THREE.Vector3(-0.68, 0.62, 0.8),
+  ], 0.018, { key: true });
+  return g;
+}
+
 /** Subestação: transformador de força e pórtico. Chave: buchas e condutores. */
 function subestacao(): THREE.Group {
   const g = new THREE.Group();
@@ -473,6 +533,7 @@ const builders: Record<string, () => THREE.Group> = {
   "construcao-manutencao-redes": redes,
   "eficiencia-energetica": eficiencia,
   "ufv-fotovoltaica": ufv,
+  "eletropostos-recarga-veiculos-eletricos": eletroposto,
   subestacao,
   prontuario,
   sede,
@@ -540,7 +601,7 @@ export function buildServiceModel(slug: string, theme: ModelTheme = "light"): Se
 export type Station = { x: number; setGlow: (t: number) => void };
 export type EnergyDiorama = {
   root: THREE.Group;
-  /** usina, rede, subestação e consumo, na ordem do percurso */
+  /** usina, rede, subestação, consumo e recarga, na ordem do percurso */
   stations: Station[];
   /** até onde a energia chegou no percurso (0..1) e o tempo, para os pulsos */
   setFlow: (reach: number, time: number) => void;
@@ -549,7 +610,7 @@ export type EnergyDiorama = {
   dispose: () => void;
 };
 
-/** Usina solar → rede → subestação → indústria, ligadas por um condutor energizado. */
+/** Usina solar → rede → subestação → indústria → eletroposto, ligados por um condutor energizado. */
 export function buildEnergyDiorama(): EnergyDiorama {
   const root = new THREE.Group();
   const used: Ctx[] = [];
@@ -579,6 +640,8 @@ export function buildEnergyDiorama(): EnergyDiorama {
   const sub = add(subestacao, 1.4, 1, quarter);
   const p3 = add(plain, 3.7, 1, quarter);
   const industria = add(spda, 6.3, 1);
+  const p4 = add(plain, 8.55, 1, quarter);
+  const recarga = add(eletroposto, 10.75, 1);
 
   // condutores: três fases entre os postes, com a flecha natural do cabo
   const uniforms = {
@@ -600,7 +663,7 @@ export function buildEnergyDiorama(): EnergyDiorama {
       }`,
   });
 
-  const X0 = usina.x, X1 = industria.x;
+  const X0 = usina.x, X1 = recarga.x;
   const wire = (from: THREE.Vector3, to: THREE.Vector3, sag: number, r = 0.022) => {
     const mid = from.clone().lerp(to, 0.5);
     mid.y -= sag * 2;
@@ -622,12 +685,15 @@ export function buildEnergyDiorama(): EnergyDiorama {
     wire(new THREE.Vector3(p2.x, top, z), new THREE.Vector3(sub.x - 0.62, 1.93, z * 0.49), 0.12);
     wire(new THREE.Vector3(sub.x + 0.2, 1.29, z * 0.49), new THREE.Vector3(p3.x, top, z), 0.1);
     wire(new THREE.Vector3(p3.x, top, z), new THREE.Vector3(industria.x - 1.2, 0.95, z * 0.35), 0.1);
+    // a rede segue por cima do galpão até o poste do eletroposto
+    wire(new THREE.Vector3(p3.x, top, z), new THREE.Vector3(p4.x, top, z), 0.05);
+    wire(new THREE.Vector3(p4.x, top, z), new THREE.Vector3(recarga.x - 1.5, 1.77, z * 0.7 - 0.2), 0.06);
   }
 
-  const poles: Station[] = [p1, p2, p3];
+  const poles: Station[] = [p1, p2, p3, p4];
   return {
     root,
-    stations: [usina, p1, sub, industria],
+    stations: [usina, p1, sub, industria, recarga],
     setFlow(reach, time) {
       uniforms.uReach.value = reach;
       uniforms.uTime.value = time;
@@ -635,10 +701,11 @@ export function buildEnergyDiorama(): EnergyDiorama {
       for (const p of poles) p.setGlow(THREE.MathUtils.smoothstep(at, p.x - 0.25, p.x + 0.25));
       sub.setGlow(THREE.MathUtils.smoothstep(at, sub.x - 0.8, sub.x));
       usina.setGlow(THREE.MathUtils.smoothstep(reach, 0.0, 0.05));
-      industria.setGlow(THREE.MathUtils.smoothstep(reach, 0.86, 0.97));
+      industria.setGlow(THREE.MathUtils.smoothstep(at, industria.x - 1.7, industria.x - 0.35));
+      recarga.setGlow(THREE.MathUtils.smoothstep(at, recarga.x - 1.6, recarga.x - 0.3));
     },
     minX: usina.x - 1.3,
-    maxX: industria.x + 1.6,
+    maxX: recarga.x + 1.65,
     dispose() {
       for (const c of used) disposeModel(root, c);
       wireMat.dispose();

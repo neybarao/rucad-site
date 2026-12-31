@@ -14,6 +14,11 @@ import { ORG_ID, WEBSITE_ID, DEFAULT_OG_IMAGE, LOGO_URL, MAPS_URL, absoluteUrl }
 // ID de medição do Google Analytics 4 (fluxo web de rucadengenharia.com.br)
 const GA_ID = "G-06LN2VLVMW";
 
+// Publicado numa subpasta (BASE_PATH), o site é uma prévia para aprovação:
+// fica fora dos buscadores e não conta visitas no Analytics.
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+const isPreview = basePath !== "";
+
 // Fontes servidas pelo próprio site (pacotes @fontsource), sem depender do Google
 // Fonts no build. "swap" com fallback ajustado: a fonte da marca sempre aparece.
 const anek = localFont({
@@ -30,7 +35,7 @@ const dmSans = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(site.domain),
+  metadataBase: new URL(`${site.domain}${basePath}`),
   title: {
     default: "Rucad Engenharia · Soluções em engenharia elétrica",
     template: "%s · Rucad Engenharia",
@@ -52,7 +57,9 @@ export const metadata: Metadata = {
     ],
     apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
   },
-  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  robots: isPreview
+    ? { index: false, follow: false }
+    : { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   formatDetection: { telephone: false },
 };
 
@@ -73,7 +80,7 @@ const orgLd = {
       logo: { "@type": "ImageObject", url: LOGO_URL, width: 512, height: 512 },
       image: absoluteUrl(DEFAULT_OG_IMAGE.url),
       description:
-        "Empresa de engenharia elétrica de Campo Grande (MS), com atendimento em Mato Grosso do Sul e estados vizinhos: projeto elétrico e SPDA, laudos e ensaios, construção e manutenção de redes e subestações, eficiência energética e usinas fotovoltaicas.",
+        "Empresa de engenharia elétrica de Campo Grande (MS), com atendimento em Mato Grosso do Sul e estados vizinhos: projeto elétrico e SPDA, laudos e ensaios, construção e manutenção de redes e subestações, eficiência energética, usinas fotovoltaicas e eletropostos.",
       slogan: site.slogan,
       telephone: `+${site.phoneRaw}`,
       email: site.email,
@@ -117,6 +124,8 @@ const orgLd = {
         "Subestações de média tensão",
         "Eficiência energética",
         "Usinas fotovoltaicas",
+        "Eletropostos",
+        "Recarga de caminhões elétricos",
       ],
       hasOfferCatalog: {
         "@type": "OfferCatalog",
@@ -151,12 +160,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Google tag (gtag.js), GA4. O Google pede a tag logo depois de <head> em todas as páginas;
             como este layout envolve o site inteiro, ela entra em todas. */}
+        {!isPreview && <>
         <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
         <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`,
           }}
         />
+        </>}
       </head>
       <body>
         {/* antes da primeira pintura: tela de abertura só na 1ª página da visita */}

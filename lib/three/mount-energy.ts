@@ -3,7 +3,7 @@ import { attach } from "./stage";
 import { addLights } from "./mount-model";
 import { buildEnergyDiorama } from "./service-models";
 
-// Caminho da energia: usina, rede, subestação e indústria ligadas por um cabo.
+// Caminho da energia: usina, rede, subestação, indústria e eletroposto ligados por um cabo.
 // mode "scroll": a energia avança conforme a seção rola (home).
 // mode "loop": percorre o caminho sozinha (hero de /servicos).
 // Em telas largas a cena inteira cabe no quadro; nas estreitas a câmera
@@ -71,7 +71,7 @@ export function mountEnergy(host: HTMLElement, mode: "scroll" | "loop", onStatio
   };
 
   const report = () => {
-    const at = diorama.stations.map((s) => (s.x - diorama.stations[0].x) / (diorama.stations[3].x - diorama.stations[0].x));
+    const at = diorama.stations.map((s) => (s.x - diorama.stations[0].x) / (diorama.stations[diorama.stations.length - 1].x - diorama.stations[0].x));
     let i = -1;
     at.forEach((t, n) => { if (reach >= t - 0.05 && (n > 0 || reach > 0.02)) i = n; });
     if (i !== station) onStation?.((station = i));

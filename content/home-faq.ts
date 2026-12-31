@@ -23,7 +23,7 @@ export const clientNames = [
 export const homeFaq: Faq[] = [
   {
     q: "O que a Rucad Engenharia faz?",
-    a: "A Rucad é uma empresa de engenharia elétrica. Faz projeto elétrico e SPDA, ensaios, comissionamento e laudos técnicos, construção e manutenção de redes de baixa e média tensão e subestações, eficiência energética e usinas fotovoltaicas. Acompanha a demanda do levantamento à entrega, com ART e responsável técnico definido.",
+    a: "A Rucad é uma empresa de engenharia elétrica. Faz projeto elétrico e SPDA, ensaios, comissionamento e laudos técnicos, construção e manutenção de redes de baixa e média tensão e subestações, eficiência energética, usinas fotovoltaicas e eletropostos para veículos elétricos. Acompanha a demanda do levantamento à entrega, com ART e responsável técnico definido.",
   },
   {
     q: "Onde a Rucad atende?",

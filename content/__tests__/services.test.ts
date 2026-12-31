@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import { services, getService } from "../services";
 
-test("there are exactly 5 services", () => {
-  expect(services).toHaveLength(5);
+test("there are exactly 6 services", () => {
+  expect(services).toHaveLength(6);
 });
 
 test("every service has the required fields populated", () => {

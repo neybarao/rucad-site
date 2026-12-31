@@ -91,18 +91,18 @@ Paginas internas:
 
 Bento grid minimalista e uniforme (`ServicesGrid` + `ServiceCard`).
 
-- Hierarquia so pela area: primeira linha 7/5 colunas, segunda linha 4/4/4. Tablet 2 colunas com o primeiro card em largura total; mobile 1 coluna.
+- Hierarquia so pela area: primeira linha 7/5 colunas, segunda linha 4/4/4, terceira com um card de largura total (texto a esquerda, modelo a direita). Tablet 2 colunas com o primeiro card em largura total; mobile 1 coluna.
 - Todos os cards com o mesmo tratamento: fundo branco-azulado (#EDF2F8), modelo 3D no topo, numero em azul, titulo, resumo e seta circular no canto superior direito.
-- Modelos 3D procedurais em wireframe (`ServiceModel` + `lib/three/`): superficie clara, malha azul-escura (#0D1F38) desenhada no shader e contorno nas arestas. Um objeto por servico: galpao com SPDA, painel de media tensao com instrumento de ensaio, poste com cruzeta e transformador, medidor de energia inteligente, mesas fotovoltaicas.
+- Modelos 3D procedurais em wireframe (`ServiceModel` + `lib/three/`): superficie clara, malha azul-escura (#0D1F38) desenhada no shader e contorno nas arestas. Um objeto por servico: galpao com SPDA, painel de media tensao com instrumento de ensaio, poste com cruzeta e transformador, medidor de energia inteligente, mesas fotovoltaicas, eletroposto com caminhao eletrico em recarga.
 - Interacao: giro lento continuo + inclinacao seguindo o cursor dentro do card. Sem arrastar, para nao competir com o clique do link. Com reduced motion, o giro para.
 - Performance: three.js so e baixado depois do load e quando o modelo se aproxima da tela (`lib/three/lazy.ts`), e nao e baixado com economia de dados ligada. Um unico renderer WebGL atende todos os modelos da pagina (`lib/three/stage.ts`); o loop dorme fora da tela e com a aba oculta, e a resolucao cai no maximo 30%, so quando a maquina fica abaixo de ~22 quadros/s (30 quadros/s e o teto do iPhone em pouca energia e nao conta). Sem WebGL, fica so o fundo.
-- Hover (no touch: card na faixa central da tela): para de girar, vai para vista isometrica quase ortografica, abre a vista explodida e pinta o elemento-chave de amarelo (para-raios, instrumento de ensaio, isoladores e condutores, visor do medidor, modulos).
+- Hover (no touch: card na faixa central da tela): para de girar, vai para vista isometrica quase ortografica, abre a vista explodida e pinta o elemento-chave de amarelo (para-raios, instrumento de ensaio, isoladores e condutores, visor do medidor, modulos, carregadores).
 - Paginas de servico: o mesmo modelo no lado direito do hero, tema escuro (superficie azul, linha azul-clara #A9CCF7) sobre degrade radial do azul do hero para um azul mais claro.
 - Amarelo so como sinal: seta no hover e elemento-chave.
 
 ### 3D por pagina
 
-- Home: `EnergyPath`, o caminho da energia (usina, rede, subestacao, industria). A energia avanca com a rolagem e acende a legenda de cada etapa. No celular a camera acompanha a energia.
+- Home: `EnergyPath`, o caminho da energia (usina, rede, subestacao, industria, eletroposto). A energia avanca com a rolagem e acende a legenda de cada etapa. No celular a camera acompanha a energia.
 - /servicos: a mesma cena no hero, em loop.
 - Servicos: modelo do servico no hero. Conteudos: prontuario com unifilar. Artigos: modelo por tema (`lib/topics.ts`). Contato: sede com marcador. Sobre: simbolo em particulas com volume.
 - Todo modelo entra desmontado e se monta. Amarelo so onde ha energia ou destaque.

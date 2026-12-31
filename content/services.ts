@@ -274,6 +274,58 @@ export const services: Service[] = [
       body: "Fale com um engenheiro da Rucad. Estudo de viabilidade e projeto com retorno estimado e laudo de UFV.",
     },
   },
+  {
+    slug: "eletropostos-recarga-veiculos-eletricos",
+    title: "Eletropostos e Recarga de Veículos Elétricos",
+    cardSummary:
+      "Projeto e execução de estações de recarga para caminhões, frotas e carros elétricos, da entrada de energia ao carregador.",
+    imageAlt: "Caminhão elétrico conectado a um carregador em estação de recarga",
+    seoTitle: "Eletropostos e Recarga de Caminhões Elétricos",
+    metaDescription:
+      "Projeto e execução de eletropostos para caminhões, frotas e carros elétricos: estudo de carga, subestação, infraestrutura de recarga e conexão à rede.",
+    hero: {
+      kicker: "SERVIÇO",
+      subtitle:
+        "Infraestrutura elétrica para recarregar caminhões, frotas e carros elétricos. A Rucad projeta e executa o eletroposto, da entrada de energia ao ponto de recarga.",
+    },
+    intro:
+      "Eletroposto é a estação de recarga de veículos elétricos. Para caminhões, a obra começa antes do carregador: a potência é alta e pode exigir entrada em média tensão, transformador e proteção próprios. A Rucad cuida dessa infraestrutura completa, com estudo de carga, projeto, execução e o processo com a concessionária.",
+    includes: [
+      "Estudo de demanda e da capacidade da entrada de energia",
+      "Projeto elétrico do eletroposto em baixa e média tensão",
+      "Subestação, transformador e quadros de distribuição",
+      "Infraestrutura, alimentação e instalação dos carregadores",
+      "Aterramento e proteção contra choques e surtos, conforme a NBR 17019",
+      "Comunicação e pedido de conexão à concessionária",
+      "Comissionamento e emissão de ART",
+    ],
+    applications:
+      "Transportadoras e frotas de caminhões elétricos, centros de distribuição, indústrias, postos de combustível, pátios logísticos, garagens de ônibus, estacionamentos e condomínios.",
+    steps: [
+      { title: "Levantamento e estudo de carga", body: "Avaliamos o local, a entrada de energia, os veículos e o tempo disponível para a recarga." },
+      { title: "Projeto e conexão", body: "Dimensionamos entrada, transformador, proteção e circuitos, e conduzimos o pedido junto à concessionária, com ART." },
+      { title: "Execução", body: "Montamos a infraestrutura elétrica, da entrada de energia aos pontos de recarga." },
+      { title: "Testes e entrega", body: "Comissionamos a instalação e entregamos a documentação para o eletroposto entrar em operação." },
+    ],
+    differentials: [
+      { title: "Da média tensão ao carregador", body: "Rede, subestação, quadros e pontos de recarga no mesmo escopo, com uma empresa só." },
+      { title: "Dimensionado para a sua operação", body: "Potência definida pela frota, pela rotina e pelo tempo de parada, não por um pacote pronto." },
+      { title: "Espaço para crescer", body: "O projeto pode prever novos carregadores, para a frota aumentar sem refazer a entrada de energia." },
+      { title: "Concessionária e documentação", body: "Cuidamos do pedido de conexão, da ART e dos documentos da obra." },
+    ],
+    faq: [
+      { q: "O que é um eletroposto?", a: "É uma estação de recarga de veículos elétricos. Reúne os carregadores e a infraestrutura que os alimenta: entrada de energia, transformador quando necessário, quadros, proteção e aterramento." },
+      { q: "O que muda em um eletroposto para caminhões elétricos?", a: "A potência, principalmente. As baterias são maiores e o tempo de parada costuma ser curto, então a recarga pede mais energia. O espaço de manobra e a posição dos carregadores também entram no projeto." },
+      { q: "Preciso de uma subestação própria?", a: "Depende da potência total e da energia disponível no local. O estudo de carga mostra se a entrada atual atende, se precisa ser ampliada ou se o caso é de média tensão com transformador próprio." },
+      { q: "É preciso avisar a concessionária?", a: "Sim. A instalação precisa ser comunicada à distribuidora de energia, e o aumento de carga pode exigir um pedido de conexão. A Rucad conduz esse processo." },
+      { q: "Dá para começar com poucos carregadores e ampliar depois?", a: "Sim. O projeto pode deixar previstos espaço, dutos e capacidade para as próximas etapas." },
+      { q: "Dá para combinar com energia solar?", a: "Sim. Uma usina fotovoltaica pode compensar parte do consumo do eletroposto. O estudo de viabilidade mostra se o investimento compensa." },
+    ],
+    cta: {
+      title: "Vai construir um eletroposto?",
+      body: "Fale com um engenheiro da Rucad. Levantamento no local, estudo de carga e proposta com escopo e prazo definidos.",
+    },
+  },
 ];
 
 export function getService(slug: string): Service | undefined {

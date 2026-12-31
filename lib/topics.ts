@@ -7,6 +7,7 @@ const TOPICS: Record<string, string> = {
   "construcao-manutencao-redes": "Redes e subestações",
   "eficiencia-energetica": "Eficiência energética",
   "ufv-fotovoltaica": "Energia solar",
+  "eletropostos-recarga-veiculos-eletricos": "Eletropostos",
 };
 
 const MODELS: Record<string, string> = {
