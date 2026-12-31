@@ -125,7 +125,7 @@ const orgLd = {
         "Eficiência energética",
         "Usinas fotovoltaicas",
         "Eletropostos",
-        "Recarga de caminhões elétricos",
+        "Recarga de veículos elétricos",
       ],
       hasOfferCatalog: {
         "@type": "OfferCatalog",

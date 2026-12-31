@@ -278,18 +278,18 @@ export const services: Service[] = [
     slug: "eletropostos-recarga-veiculos-eletricos",
     title: "Eletropostos e Recarga de Veículos Elétricos",
     cardSummary:
-      "Projeto e execução de estações de recarga para caminhões, frotas e carros elétricos, da entrada de energia ao carregador.",
+      "Projeto e execução de estações de recarga para condomínios e empresas de todos os portes, de carros a caminhões elétricos.",
     imageAlt: "Caminhão elétrico conectado a um carregador em estação de recarga",
-    seoTitle: "Eletropostos e Recarga de Caminhões Elétricos",
+    seoTitle: "Eletropostos para Empresas e Condomínios",
     metaDescription:
-      "Projeto e execução de eletropostos para caminhões, frotas e carros elétricos: estudo de carga, subestação, infraestrutura de recarga e conexão à rede.",
+      "Projeto e execução de eletropostos para condomínios e empresas, de carros a caminhões elétricos: estudo de carga, instalação e conexão à rede.",
     hero: {
       kicker: "SERVIÇO",
       subtitle:
-        "Infraestrutura elétrica para recarregar caminhões, frotas e carros elétricos. A Rucad projeta e executa o eletroposto, da entrada de energia ao ponto de recarga.",
+        "Estações de recarga para condomínios e para pequenas, médias e grandes empresas. A Rucad projeta e executa, da entrada de energia ao carregador, para carros, frotas e caminhões.",
     },
     intro:
-      "Eletroposto é a estação de recarga de veículos elétricos. Para caminhões, a obra começa antes do carregador: a potência é alta e pode exigir entrada em média tensão, transformador e proteção próprios. A Rucad cuida dessa infraestrutura completa, com estudo de carga, projeto, execução e o processo com a concessionária.",
+      "Eletroposto é a estação de recarga de veículos elétricos. Pode ser um ponto na garagem do condomínio, algumas vagas na empresa ou um pátio para caminhões, que pede mais potência e pode exigir média tensão e transformador próprio. Em todos os casos, a Rucad cuida da infraestrutura elétrica completa: estudo de carga, projeto, execução e o processo com a concessionária.",
     includes: [
       "Estudo de demanda e da capacidade da entrada de energia",
       "Projeto elétrico do eletroposto em baixa e média tensão",
@@ -300,7 +300,7 @@ export const services: Service[] = [
       "Comissionamento e emissão de ART",
     ],
     applications:
-      "Transportadoras e frotas de caminhões elétricos, centros de distribuição, indústrias, postos de combustível, pátios logísticos, garagens de ônibus, estacionamentos e condomínios.",
+      "Condomínios residenciais e comerciais, pequenas, médias e grandes empresas, indústrias, transportadoras e frotas, centros de distribuição, postos de combustível e estacionamentos.",
     steps: [
       { title: "Levantamento e estudo de carga", body: "Avaliamos o local, a entrada de energia, os veículos e o tempo disponível para a recarga." },
       { title: "Projeto e conexão", body: "Dimensionamos entrada, transformador, proteção e circuitos, e conduzimos o pedido junto à concessionária, com ART." },
@@ -309,12 +309,13 @@ export const services: Service[] = [
     ],
     differentials: [
       { title: "Da média tensão ao carregador", body: "Rede, subestação, quadros e pontos de recarga no mesmo escopo, com uma empresa só." },
-      { title: "Dimensionado para a sua operação", body: "Potência definida pela frota, pela rotina e pelo tempo de parada, não por um pacote pronto." },
-      { title: "Espaço para crescer", body: "O projeto pode prever novos carregadores, para a frota aumentar sem refazer a entrada de energia." },
+      { title: "Do condomínio à grande indústria", body: "Potência definida pelos veículos, pela rotina e pelo tempo de parada, não por um pacote pronto." },
+      { title: "Espaço para crescer", body: "O projeto pode prever novos carregadores, para a demanda aumentar sem refazer a entrada de energia." },
       { title: "Concessionária e documentação", body: "Cuidamos do pedido de conexão, da ART e dos documentos da obra." },
     ],
     faq: [
       { q: "O que é um eletroposto?", a: "É uma estação de recarga de veículos elétricos. Reúne os carregadores e a infraestrutura que os alimenta: entrada de energia, transformador quando necessário, quadros, proteção e aterramento." },
+      { q: "Dá para instalar em condomínio?", a: "Sim. O estudo de carga verifica se a entrada de energia do prédio comporta os carregadores e aponta a melhor solução para as vagas e para a medição do consumo. A instalação também precisa seguir as regras do condomínio e do Corpo de Bombeiros do estado." },
       { q: "O que muda em um eletroposto para caminhões elétricos?", a: "A potência, principalmente. As baterias são maiores e o tempo de parada costuma ser curto, então a recarga pede mais energia. O espaço de manobra e a posição dos carregadores também entram no projeto." },
       { q: "Preciso de uma subestação própria?", a: "Depende da potência total e da energia disponível no local. O estudo de carga mostra se a entrada atual atende, se precisa ser ampliada ou se o caso é de média tensão com transformador próprio." },
       { q: "É preciso avisar a concessionária?", a: "Sim. A instalação precisa ser comunicada à distribuidora de energia, e o aumento de carga pode exigir um pedido de conexão. A Rucad conduz esse processo." },

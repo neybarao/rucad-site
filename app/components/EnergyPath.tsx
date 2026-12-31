@@ -7,7 +7,7 @@ const stations = [
   { name: "Rede", body: "Redes de baixa e média tensão, urbanas, rurais e de loteamentos.", href: "/servicos/construcao-manutencao-redes" },
   { name: "Subestação", body: "Ensaios, comissionamento e laudos para energizar com segurança.", href: "/servicos/ensaios-comissionamento-laudos" },
   { name: "Consumo", body: "Projeto elétrico e SPDA para indústrias, obras e propriedades rurais.", href: "/servicos/projetos-eletricos-spda" },
-  { name: "Recarga", body: "Eletropostos para caminhões, frotas e carros elétricos.", href: "/servicos/eletropostos-recarga-veiculos-eletricos" },
+  { name: "Recarga", body: "Eletropostos para condomínios e empresas, de carros a caminhões.", href: "/servicos/eletropostos-recarga-veiculos-eletricos" },
 ];
 
 export default function EnergyPath() {
